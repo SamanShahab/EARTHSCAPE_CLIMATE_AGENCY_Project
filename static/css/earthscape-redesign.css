@@ -239,6 +239,62 @@ select:focus, input:focus, textarea:focus { border-color: var(--es-cyan) !import
 .crm-stat-low .crm-stat-icon, .crm-stat-total .crm-stat-icon { background: rgba(93,224,207,.12) !important; color: var(--es-cyan) !important; }
 .crm-stat-icon { border: 1px solid var(--es-line) !important; border-radius: 3px !important; }
 
+/* Shared dark surfaces for all AI Model tabs. */
+.cr-form-panel, .cr-result-panel,
+.tf-form-panel, .tf-result-panel, .tf-chart-card, .tf-timeline-card,
+.knn-glass-panel, .knn-result-card, .knn-city-inner, .knn-empty,
+.km-summary-card, .km-card, .km-chart-panel, .km-legend-panel, .km-legend-item, .km-tag,
+.ann-form-panel, .ann-result-panel, .ann-arch-card, .ann-conf-card, .ann-info-card, .ann-empty,
+.cnn-form-panel, .cnn-result-panel, .cnn-detects-card, .cnn-class-card, .cnn-empty,
+.ep-form-panel, .ep-result-panel, .ep-rec-section, .ep-rec-item {
+    background: var(--es-panel) !important;
+    border-color: var(--es-line) !important;
+    color: var(--es-ink) !important;
+    box-shadow: none !important;
+}
+.cr-result-hero, .ann-result-hero, .ep-result-hero, .cnn-summary-card,
+.cr-model-card, .km-chart-header, .km-chart-tabs, .km-tab-btn.active {
+    background: var(--es-panel-2) !important;
+    border-color: var(--es-line) !important;
+    color: var(--es-ink) !important;
+    box-shadow: none !important;
+}
+.cr-panel-title, .cr-section-title, .cr-model-name, .cr-mc-title,
+.tf-panel-title, .tf-chart-title, .tf-timeline-header, .tf-city-name, .tf-chip-val,
+.knn-panel-title, .knn-rc-city, .knn-city-name, .knn-empty-title,
+.km-card-title, .km-count-val, .km-progress-label strong, .km-chart-title, .km-legend-name,
+.ann-panel-title, .ann-conf-title, .ann-chip-val, .ann-empty-title,
+.cnn-panel-title, .cnn-drop-title, .cnn-class-name, .cnn-empty-title,
+.ep-panel-title, .ep-rec-title, .ep-empty-title {
+    color: var(--es-white) !important;
+}
+.cr-panel-sub, .cr-field-label, .cr-empty-text, .cr-result-label, .cr-result-model-note,
+.tf-panel-sub, .tf-field-label, .tf-chip-lbl, .tf-empty-text,
+.knn-panel-sub, .knn-label-row, .knn-city-tag, .knn-empty-text,
+.km-summary-lbl, .km-count-lbl, .km-progress-label span, .km-legend-title, .km-legend-count,
+.ann-panel-sub, .ann-field-label, .ann-chip-lbl, .ann-conf-title, .ann-empty-text,
+.cnn-panel-sub, .cnn-drop-sub, .cnn-empty-text,
+.ep-panel-sub, .ep-field-label, .ep-rec-sub, .ep-empty-text {
+    color: var(--es-muted) !important;
+}
+.cr-input, .ep-input, .ann-input, .tf-city-inner, .knn-city-inner {
+    background: #0b1518 !important;
+    border-color: var(--es-line) !important;
+    color: var(--es-white) !important;
+}
+.tf-days-card, .tf-info-card, .tf-stat-chip, .ann-stat-chip,
+.ann-result-hero, .cr-result-hero, .ep-result-hero, .cnn-summary-card {
+    border-color: var(--es-line) !important;
+}
+.km-progress-track, .knn-rc-bar-wrap, .cr-mc-conf-wrap, .ann-conf-bar-wrap {
+    background: #263a3e !important;
+}
+.km-chart-header { border-bottom: 1px solid var(--es-line) !important; }
+.km-legend-panel { border-left-color: var(--es-line) !important; }
+.km-tab-btn { color: var(--es-muted) !important; }
+.km-tab-btn.active { color: var(--es-cyan) !important; }
+.km-tab-btn:not(.active):hover { background: rgba(93,224,207,.1) !important; color: var(--es-white) !important; }
+
 /* Climate trend and anomaly workspaces */
 .ca-shell, .ad2-shell, .mc-shell { width: 100%; max-width: 1480px; margin: 0 auto; }
 .ca-header, .ad2-header, .mc-header { min-height: 190px; padding: 1.8rem 2rem !important; margin-bottom: 1.2rem; }
