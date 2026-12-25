@@ -227,6 +227,18 @@ select:focus, input:focus, textarea:focus { border-color: var(--es-cyan) !import
     color: var(--es-ink);
 }
 
+/* Remove light icon tiles from the analytics, trend, and map tabs. */
+.an-stat-icon, .an-chart-icon, .an-tool-icon, .ca-panel-icon, .ca-info-icon {
+    background: rgba(93,224,207,.12) !important;
+    border: 1px solid rgba(93,224,207,.22) !important;
+    border-radius: 3px !important;
+    color: var(--es-cyan) !important;
+}
+.crm-stat-high .crm-stat-icon { background: rgba(255,125,125,.13) !important; color: #ff7d7d !important; }
+.crm-stat-medium .crm-stat-icon { background: rgba(255,191,105,.13) !important; color: #ffbf69 !important; }
+.crm-stat-low .crm-stat-icon, .crm-stat-total .crm-stat-icon { background: rgba(93,224,207,.12) !important; color: var(--es-cyan) !important; }
+.crm-stat-icon { border: 1px solid var(--es-line) !important; border-radius: 3px !important; }
+
 /* Climate trend and anomaly workspaces */
 .ca-shell, .ad2-shell, .mc-shell { width: 100%; max-width: 1480px; margin: 0 auto; }
 .ca-header, .ad2-header, .mc-header { min-height: 190px; padding: 1.8rem 2rem !important; margin-bottom: 1.2rem; }
