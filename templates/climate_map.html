@@ -178,24 +178,23 @@
 {% endblock %}
 {% block scripts %}
 <script>
-// Dark tile map
-const map = L.map('climateMap', { zoomControl: false }).setView([30.3753, 69.3451], 5);
-
-// Primary: Stadia dark tiles (no API key needed)
-const darkTile = L.tileLayer('https://tiles.stadiamaps.com/tiles/alidade_smooth_dark/{z}/{x}/{y}{r}.png', {
-    attribution: '© Stadia Maps © OpenMapTiles © OpenStreetMap',
-    maxZoom: 20
+const map = L.map('climateMap', { zoomControl: false, scrollWheelZoom: false });
+const darkTile = L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+    attribution: '&copy; OpenStreetMap &copy; CARTO',
+    subdomains: 'abcd', maxZoom: 20
 });
-
-// Fallback: CartoDB dark
-const fallbackTile = L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png', {
-    attribution: '© OpenStreetMap © CARTO',
-    subdomains: 'abcd', maxZoom: 19
+const fallbackTile = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '&copy; OpenStreetMap contributors',
+    maxZoom: 19
 });
-
+let usingFallbackTiles = false;
+darkTile.on('tileerror', () => {
+    if (usingFallbackTiles) return;
+    usingFallbackTiles = true;
+    map.removeLayer(darkTile);
+    fallbackTile.addTo(map);
+});
 darkTile.addTo(map);
-darkTile.on('tileerror', () => { map.removeLayer(darkTile); fallbackTile.addTo(map); });
-
 L.control.zoom({ position: 'bottomright' }).addTo(map);
 
 const locations = [
@@ -239,6 +238,10 @@ locations.forEach(loc => {
         </div>
     `, { className: 'crm-leaflet-popup', maxWidth: 220 });
 });
+
+map.fitBounds(locations.map(loc => [loc.lat, loc.lng]), { padding: [36, 36], maxZoom: 6 });
+requestAnimationFrame(() => map.invalidateSize());
+window.addEventListener('resize', () => map.invalidateSize());
 
 function toggleMobileSidebar() {
     document.querySelector('.admin-shell').classList.toggle('sidebar-open');

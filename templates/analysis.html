@@ -199,20 +199,21 @@ function loadTrend() {
                     datasets: [{
                         label: col.replace('_',' '),
                         data: vals,
-                        borderColor: '#0d6f46',
-                        backgroundColor: 'rgba(13,111,70,0.08)',
+                        borderColor: '#5de0cf',
+                        backgroundColor: 'rgba(93,224,207,0.12)',
                         borderWidth: 3, tension: 0.42, fill: true,
-                        pointRadius: 5, pointBackgroundColor: '#0d6f46',
-                        pointHoverRadius: 7, pointHoverBackgroundColor: '#34d399'
+                        pointRadius: 5, pointBackgroundColor: '#5de0cf',
+                        pointHoverRadius: 7, pointHoverBackgroundColor: '#b4fff2'
                     }]
                 },
                 options: {
                     responsive: true,
+                    maintainAspectRatio: false,
                     animation: { duration: 900, easing: 'easeInOutQuart' },
-                    plugins: { legend: { display: false }, tooltip: { backgroundColor: '#0d6f46', titleColor: '#fff', bodyColor: '#a7f3d0', cornerRadius: 10, padding: 10 } },
+                    plugins: { legend: { display: false }, tooltip: { backgroundColor: '#13282b', titleColor: '#f6fbf8', bodyColor: '#b9d1cc', cornerRadius: 4, padding: 10 } },
                     scales: {
-                        y: { beginAtZero: false, grid: { color: 'rgba(17,24,39,0.05)' }, ticks: { color: '#6b7280', font: { size: 11 } } },
-                        x: { grid: { display: false }, ticks: { color: '#6b7280', font: { size: 11 } } }
+                        y: { beginAtZero: false, grid: { color: 'rgba(187,229,219,0.1)' }, ticks: { color: '#8da5a1', font: { size: 11 } } },
+                        x: { grid: { display: false }, ticks: { color: '#8da5a1', font: { size: 11 } } }
                     }
                 }
             });
