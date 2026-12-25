@@ -184,6 +184,49 @@ select:focus, input:focus, textarea:focus { border-color: var(--es-cyan) !import
 .data-cleaning-page .card-body { padding: 2rem; }
 .data-cleaning-page .text-success { color: var(--es-cyan) !important; }
 
+/* Keep the analytics workspace consistent with the dark command-deck theme. */
+.hc-form-panel, .hc-result-panel, .hc-year-card, .hc-info-card, .hc-table-wrap,
+.rp-form-panel, .rp-preview-panel, .rp-pdf-mock, .rp-includes-card,
+.rp-include-item, .rp-stat-chip, .crm-stat-card, .crm-map-panel, .crm-loc-card,
+.ca-info-card, .ca-param-card, .ad2-method-card, .ad2-counter, .ad2-anomaly-card {
+    background: var(--es-panel) !important;
+    border-color: var(--es-line) !important;
+    color: var(--es-ink) !important;
+    box-shadow: none !important;
+}
+
+.hc-panel-title, .hc-result-title, .hc-param-name, .hc-td,
+.rp-panel-title, .rp-pdf-brand, .rp-pdf-doc-title, .rp-include-item span,
+.rp-sc-val, .crm-stat-val, .crm-loc-name, .crm-loc-stats,
+.ca-info-title, .ca-info-val, .ca-param-inner,
+.ad2-panel-title, .ad2-ac-param, .ad2-ac-val-num, .mc-model-name, .mc-metric {
+    color: var(--es-white) !important;
+}
+
+.hc-panel-sub, .hc-field-label, .hc-info-sub, .hc-result-sub, .hc-empty-text,
+.rp-panel-sub, .rp-includes-label, .rp-sc-lbl, .rp-pdf-footer,
+.crm-stat-lbl, .ca-info-card, .ad2-panel-sub, .ad2-ac-location,
+.ad2-ac-val-lbl, .mc-panel-sub {
+    color: var(--es-muted) !important;
+}
+
+.hc-tr, .hc-table-head, .hc-empty, .rp-pdf-section, .rp-pdf-top,
+.rp-pdf-footer, .crm-loc-body, .ca-chart-stats, .ad2-empty, .ad2-clean {
+    background-color: var(--es-panel-2) !important;
+    border-color: var(--es-line) !important;
+    color: var(--es-ink) !important;
+}
+
+.hc-select, .hc-year-input, .rp-select {
+    background: #0b1518 !important;
+    border-color: var(--es-line) !important;
+    color: var(--es-white) !important;
+}
+
+.hc-layout, .rp-layout, .crm-wrapper, .ca-shell, .ad2-shell, .mc-shell {
+    color: var(--es-ink);
+}
+
 @media (max-width: 991px) {
     .admin-shell { grid-template-columns: minmax(0, 1fr); }
     .admin-sidebar { top: 70px; height: calc(100vh - 70px); }
