@@ -7,6 +7,10 @@
         "maxLambdaSize": "50mb",
         "excludeFiles": "Documentation and Video/**,EarthScape_Model_Training.ipynb,q-dev-chat-*.md,dataset/satellite_images/**"
       }
+    },
+    {
+      "src": "static/**",
+      "use": "@vercel/static"
     }
   ],
   "routes": [
