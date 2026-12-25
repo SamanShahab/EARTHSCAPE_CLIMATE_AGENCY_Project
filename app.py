@@ -22,8 +22,15 @@ app.config['SEND_FILE_MAX_AGE_DEFAULT'] = 0
 app.config['MONGO_URI'] = os.environ.get('MONGO_URI')
 if not app.config['MONGO_URI']:
     raise RuntimeError('Set the MONGO_URI environment variable before starting the app.')
-app.config['UPLOAD_FOLDER'] = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'dataset')
-app.config['MAX_CONTENT_LENGTH'] = 50 * 1024 * 1024
+if os.environ.get('VERCEL') == '1':
+    app.config['UPLOAD_FOLDER'] = os.environ.get('UPLOAD_FOLDER', '/tmp/earthscape_uploads')
+    app.config['MAX_CONTENT_LENGTH'] = 4 * 1024 * 1024
+else:
+    app.config['UPLOAD_FOLDER'] = os.environ.get(
+        'UPLOAD_FOLDER', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'dataset')
+    )
+    app.config['MAX_CONTENT_LENGTH'] = 50 * 1024 * 1024
+os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)
 
 mongo = PyMongo(app)
 
