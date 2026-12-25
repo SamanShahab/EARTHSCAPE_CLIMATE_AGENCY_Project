@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% block title %}Register - EarthScape{% endblock %}
+{% block content %}
+<div class="auth-page">
+    <div class="auth-shell">
+        <div class="auth-side-panel">
+            <div class="auth-side-content">
+                <div>
+                    <div class="auth-side-badge"><i class="fas fa-satellite"></i>New analyst clearance</div>
+                    <h1>Turn environmental signals into decisions.</h1>
+                    <p>Become part of a climate-first platform that turns environmental data into insight, action, and strategy.</p>
+                </div>
+                <ul class="auth-feature-list list-unstyled">
+                    <li><i class="fas fa-user-shield"></i> Secure access for analysts, teams and administrators</li>
+                    <li><i class="fas fa-brain"></i> AI-powered predictions for climate risk and forecasting</li>
+                    <li><i class="fas fa-file-lines"></i> Clean reporting workflows and actionable environmental insights</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="auth-form-panel">
+            <div class="auth-card" style="max-width:480px">
+                <div class="mb-4">
+                    <div class="auth-logo"><i class="fas fa-globe-americas"></i></div>
+                    <div class="small text-uppercase mt-4" style="letter-spacing:.16em;color:#5de0cf;">Access provisioning</div>
+                    <h3 class="fw-bold mt-2 mb-1">Create your workspace</h3>
+                    <p class="text-muted mb-0">Set up a secure EarthScape analyst profile.</p>
+                </div>
+                <form method="POST">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Full Name</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fas fa-user"></i></span>
+                            <input type="text" name="name" class="modern-input form-control" placeholder="Your full name" required>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Email Address</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fas fa-envelope"></i></span>
+                            <input type="email" name="email" class="modern-input form-control" placeholder="Your email" required>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Password</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fas fa-lock"></i></span>
+                            <input type="password" name="password" class="modern-input form-control" placeholder="Create password" required>
+                        </div>
+                    </div>
+                    <input type="hidden" name="role" value="user">
+                    <button type="submit" class="auth-submit w-100">
+                        <i class="fas fa-arrow-right me-2"></i>Provision account
+                    </button>
+                </form>
+                <hr>
+                <p class="text-center text-muted mb-0">Already have an account? <a href="{{ url_for('login') }}" class="text-success fw-semibold">Login</a></p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

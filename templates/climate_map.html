@@ -1,0 +1,254 @@
+{% extends 'base.html' %}
+{% block title %}Climate Risk Map - EarthScape{% endblock %}
+{% block content %}
+{% set page_title = 'Climate Risk Map' %}
+{% if session.role == 'user' %}{% include 'sidebar_user.html' %}{% else %}{% include 'sidebar_analytics.html' %}{% endif %}
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+<div class="crm-wrapper">
+
+    <!-- Header -->
+    <div class="crm-header">
+        <div class="crm-particles">
+            <span class="crm-p crm-p1"></span><span class="crm-p crm-p2"></span>
+            <span class="crm-p crm-p3"></span><span class="crm-p crm-p4"></span>
+            <span class="crm-p crm-p5"></span><span class="crm-p crm-p6"></span>
+        </div>
+        <div class="crm-header-inner">
+            <div class="crm-eyebrow">Geospatial Intelligence</div>
+            <h2 class="crm-title"><i class="fas fa-map-marked-alt me-2"></i>Climate Risk Map</h2>
+            <p class="crm-subtitle">Interactive map showing climate risk zones and K-Means clusters across Pakistan</p>
+            <div class="crm-badges">
+                <span class="crm-badge"><i class="fas fa-satellite-dish me-1"></i>Live Data</span>
+                <span class="crm-badge"><i class="fas fa-layer-group me-1"></i>7 Locations</span>
+                <span class="crm-badge"><i class="fas fa-map-pin me-1"></i>Pakistan</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats Row -->
+    <div class="crm-stats-row">
+        <div class="crm-stat-card crm-stat-high">
+            <div class="crm-stat-icon"><i class="fas fa-exclamation-triangle"></i></div>
+            <div class="crm-stat-val" id="statHigh">2</div>
+            <div class="crm-stat-lbl">High Risk</div>
+        </div>
+        <div class="crm-stat-card crm-stat-medium">
+            <div class="crm-stat-icon"><i class="fas fa-exclamation-circle"></i></div>
+            <div class="crm-stat-val" id="statMedium">3</div>
+            <div class="crm-stat-lbl">Medium Risk</div>
+        </div>
+        <div class="crm-stat-card crm-stat-low">
+            <div class="crm-stat-icon"><i class="fas fa-check-circle"></i></div>
+            <div class="crm-stat-val" id="statLow">2</div>
+            <div class="crm-stat-lbl">Low Risk</div>
+        </div>
+        <div class="crm-stat-card crm-stat-total">
+            <div class="crm-stat-icon"><i class="fas fa-map-marker-alt"></i></div>
+            <div class="crm-stat-val">7</div>
+            <div class="crm-stat-lbl">Total Zones</div>
+        </div>
+    </div>
+
+    <!-- Map Panel -->
+    <div class="crm-map-panel">
+        <!-- Legend -->
+        <div class="crm-legend">
+            <div class="crm-legend-title"><i class="fas fa-info-circle me-1"></i>Risk Legend</div>
+            <div class="crm-legend-item">
+                <span class="crm-legend-dot" style="background:#ef4444;box-shadow:0 0 8px rgba(239,68,68,0.5);"></span>
+                <span>High Risk</span>
+            </div>
+            <div class="crm-legend-item">
+                <span class="crm-legend-dot" style="background:#f59e0b;box-shadow:0 0 8px rgba(245,158,11,0.5);"></span>
+                <span>Medium Risk</span>
+            </div>
+            <div class="crm-legend-item">
+                <span class="crm-legend-dot" style="background:#10b981;box-shadow:0 0 8px rgba(16,185,129,0.5);"></span>
+                <span>Low Risk</span>
+            </div>
+            <div class="crm-legend-hint"><i class="fas fa-hand-pointer me-1"></i>Click marker for details</div>
+        </div>
+
+        <!-- Map -->
+        <div id="climateMap" class="crm-map"></div>
+
+        <!-- Pulse overlay label -->
+        <div class="crm-map-label">
+            <i class="fas fa-globe-asia me-1"></i>Pakistan Climate Zones
+        </div>
+    </div>
+
+    <!-- Location Cards -->
+    <div class="crm-locations-grid">
+        <div class="crm-loc-card" data-risk="High">
+            <div class="crm-loc-risk-bar" style="background:#ef4444;"></div>
+            <div class="crm-loc-body">
+                <div class="crm-loc-name"><i class="fas fa-map-pin me-1"></i>Karachi</div>
+                <div class="crm-loc-stats">
+                    <span><i class="fas fa-thermometer-half"></i> 34°C</span>
+                    <span><i class="fas fa-tint"></i> 72%</span>
+                    <span><i class="fas fa-smog"></i> 432 ppm</span>
+                </div>
+                <span class="crm-risk-badge crm-risk-high">High Risk</span>
+            </div>
+        </div>
+        <div class="crm-loc-card" data-risk="Medium">
+            <div class="crm-loc-risk-bar" style="background:#f59e0b;"></div>
+            <div class="crm-loc-body">
+                <div class="crm-loc-name"><i class="fas fa-map-pin me-1"></i>Lahore</div>
+                <div class="crm-loc-stats">
+                    <span><i class="fas fa-thermometer-half"></i> 37°C</span>
+                    <span><i class="fas fa-tint"></i> 65%</span>
+                    <span><i class="fas fa-smog"></i> 425 ppm</span>
+                </div>
+                <span class="crm-risk-badge crm-risk-medium">Medium Risk</span>
+            </div>
+        </div>
+        <div class="crm-loc-card" data-risk="Low">
+            <div class="crm-loc-risk-bar" style="background:#10b981;"></div>
+            <div class="crm-loc-body">
+                <div class="crm-loc-name"><i class="fas fa-map-pin me-1"></i>Islamabad</div>
+                <div class="crm-loc-stats">
+                    <span><i class="fas fa-thermometer-half"></i> 28°C</span>
+                    <span><i class="fas fa-tint"></i> 58%</span>
+                    <span><i class="fas fa-smog"></i> 418 ppm</span>
+                </div>
+                <span class="crm-risk-badge crm-risk-low">Low Risk</span>
+            </div>
+        </div>
+        <div class="crm-loc-card" data-risk="Low">
+            <div class="crm-loc-risk-bar" style="background:#10b981;"></div>
+            <div class="crm-loc-body">
+                <div class="crm-loc-name"><i class="fas fa-map-pin me-1"></i>Quetta</div>
+                <div class="crm-loc-stats">
+                    <span><i class="fas fa-thermometer-half"></i> 25°C</span>
+                    <span><i class="fas fa-tint"></i> 45%</span>
+                    <span><i class="fas fa-smog"></i> 415 ppm</span>
+                </div>
+                <span class="crm-risk-badge crm-risk-low">Low Risk</span>
+            </div>
+        </div>
+        <div class="crm-loc-card" data-risk="Medium">
+            <div class="crm-loc-risk-bar" style="background:#f59e0b;"></div>
+            <div class="crm-loc-body">
+                <div class="crm-loc-name"><i class="fas fa-map-pin me-1"></i>Peshawar</div>
+                <div class="crm-loc-stats">
+                    <span><i class="fas fa-thermometer-half"></i> 35°C</span>
+                    <span><i class="fas fa-tint"></i> 55%</span>
+                    <span><i class="fas fa-smog"></i> 422 ppm</span>
+                </div>
+                <span class="crm-risk-badge crm-risk-medium">Medium Risk</span>
+            </div>
+        </div>
+        <div class="crm-loc-card" data-risk="High">
+            <div class="crm-loc-risk-bar" style="background:#ef4444;"></div>
+            <div class="crm-loc-body">
+                <div class="crm-loc-name"><i class="fas fa-map-pin me-1"></i>Multan</div>
+                <div class="crm-loc-stats">
+                    <span><i class="fas fa-thermometer-half"></i> 40°C</span>
+                    <span><i class="fas fa-tint"></i> 60%</span>
+                    <span><i class="fas fa-smog"></i> 430 ppm</span>
+                </div>
+                <span class="crm-risk-badge crm-risk-high">High Risk</span>
+            </div>
+        </div>
+        <div class="crm-loc-card" data-risk="Medium">
+            <div class="crm-loc-risk-bar" style="background:#f59e0b;"></div>
+            <div class="crm-loc-body">
+                <div class="crm-loc-name"><i class="fas fa-map-pin me-1"></i>Faisalabad</div>
+                <div class="crm-loc-stats">
+                    <span><i class="fas fa-thermometer-half"></i> 36°C</span>
+                    <span><i class="fas fa-tint"></i> 62%</span>
+                    <span><i class="fas fa-smog"></i> 424 ppm</span>
+                </div>
+                <span class="crm-risk-badge crm-risk-medium">Medium Risk</span>
+            </div>
+        </div>
+    </div>
+
+</div>
+        </div><!-- end admin-tab-content -->
+    </main>
+</div><!-- end admin-shell -->
+<div class="admin-overlay" id="adminOverlay" onclick="toggleMobileSidebar()"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+{% endblock %}
+{% block scripts %}
+<script>
+// Dark tile map
+const map = L.map('climateMap', { zoomControl: false }).setView([30.3753, 69.3451], 5);
+
+// Primary: Stadia dark tiles (no API key needed)
+const darkTile = L.tileLayer('https://tiles.stadiamaps.com/tiles/alidade_smooth_dark/{z}/{x}/{y}{r}.png', {
+    attribution: '© Stadia Maps © OpenMapTiles © OpenStreetMap',
+    maxZoom: 20
+});
+
+// Fallback: CartoDB dark
+const fallbackTile = L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png', {
+    attribution: '© OpenStreetMap © CARTO',
+    subdomains: 'abcd', maxZoom: 19
+});
+
+darkTile.addTo(map);
+darkTile.on('tileerror', () => { map.removeLayer(darkTile); fallbackTile.addTo(map); });
+
+L.control.zoom({ position: 'bottomright' }).addTo(map);
+
+const locations = [
+    {name:'Karachi',    lat:24.8607, lng:67.0011, risk:'High',   temp:34, humidity:72, co2:432},
+    {name:'Lahore',     lat:31.5204, lng:74.3587, risk:'Medium', temp:37, humidity:65, co2:425},
+    {name:'Islamabad',  lat:33.6844, lng:73.0479, risk:'Low',    temp:28, humidity:58, co2:418},
+    {name:'Quetta',     lat:30.1798, lng:66.9750, risk:'Low',    temp:25, humidity:45, co2:415},
+    {name:'Peshawar',   lat:34.0151, lng:71.5249, risk:'Medium', temp:35, humidity:55, co2:422},
+    {name:'Multan',     lat:30.1575, lng:71.5249, risk:'High',   temp:40, humidity:60, co2:430},
+    {name:'Faisalabad', lat:31.4504, lng:73.1350, risk:'Medium', temp:36, humidity:62, co2:424},
+];
+
+const riskColors = { High:'#ef4444', Medium:'#f59e0b', Low:'#10b981' };
+const riskGlow   = { High:'rgba(239,68,68,0.4)', Medium:'rgba(245,158,11,0.4)', Low:'rgba(16,185,129,0.4)' };
+
+locations.forEach(loc => {
+    // Outer glow ring
+    L.circleMarker([loc.lat, loc.lng], {
+        radius: 22, fillColor: riskGlow[loc.risk], color: 'transparent',
+        fillOpacity: 0.3, interactive: false
+    }).addTo(map);
+
+    // Main marker
+    L.circleMarker([loc.lat, loc.lng], {
+        radius: 11, fillColor: riskColors[loc.risk],
+        color: '#fff', weight: 2.5, opacity: 1, fillOpacity: 0.95
+    }).addTo(map).bindPopup(`
+        <div class="crm-popup">
+            <div class="crm-popup-header" style="background:${riskColors[loc.risk]}22;border-left:3px solid ${riskColors[loc.risk]};">
+                <i class="fas fa-map-marker-alt me-1" style="color:${riskColors[loc.risk]};"></i>
+                <strong>${loc.name}</strong>
+            </div>
+            <div class="crm-popup-body">
+                <div class="crm-popup-row"><span>🌡️ Temperature</span><strong>${loc.temp}°C</strong></div>
+                <div class="crm-popup-row"><span>💧 Humidity</span><strong>${loc.humidity}%</strong></div>
+                <div class="crm-popup-row"><span>🌫️ CO₂ Level</span><strong>${loc.co2} ppm</strong></div>
+                <div class="crm-popup-risk" style="background:${riskColors[loc.risk]}22;color:${riskColors[loc.risk]};">
+                    ${loc.risk} Risk Zone
+                </div>
+            </div>
+        </div>
+    `, { className: 'crm-leaflet-popup', maxWidth: 220 });
+});
+
+function toggleMobileSidebar() {
+    document.querySelector('.admin-shell').classList.toggle('sidebar-open');
+    document.getElementById('adminOverlay').classList.toggle('active');
+}
+
+// Animate location cards on load
+document.querySelectorAll('.crm-loc-card').forEach((card, i) => {
+    card.style.animationDelay = `${i * 0.07}s`;
+    card.classList.add('crm-card-animate');
+});
+</script>
+{% endblock %}

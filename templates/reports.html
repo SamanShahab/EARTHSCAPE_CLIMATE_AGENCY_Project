@@ -1,0 +1,206 @@
+{% extends 'base.html' %}
+{% block title %}Reports - EarthScape{% endblock %}
+{% block content %}
+{% set page_title = 'Generate Reports' %}
+{% if session.role == 'user' %}{% include 'sidebar_user.html' %}{% else %}{% include 'sidebar_analytics.html' %}{% endif %}
+
+<!-- ── PAGE HEADER ── -->
+<div class="rp-header reveal-on-scroll">
+    <div class="rp-header-bg"></div>
+    <div class="rp-header-particles">
+        <span></span><span></span><span></span><span></span><span></span><span></span>
+    </div>
+    <div class="rp-header-left">
+        <div class="rp-eyebrow"><span class="rp-dot"></span>Executive Insight</div>
+        <h2 class="rp-title"><i class="fas fa-file-pdf me-2"></i>Climate Report Generator</h2>
+        <p class="rp-subtitle">Generate comprehensive PDF climate analysis reports with AI predictions, trends & risk assessments</p>
+    </div>
+    <div class="rp-header-badges">
+        <div class="rp-badge rp-badge-green"><i class="fas fa-file-pdf me-1"></i>PDF Export</div>
+        <div class="rp-badge rp-badge-teal"><i class="fas fa-robot me-1"></i>AI Powered</div>
+        <div class="rp-badge rp-badge-amber"><i class="fas fa-chart-bar me-1"></i>Full Analysis</div>
+    </div>
+</div>
+
+<!-- ── MAIN LAYOUT ── -->
+<div class="rp-layout">
+
+    <!-- ── LEFT: FORM ── -->
+    <div class="rp-form-panel reveal-on-scroll">
+        <div class="rp-panel-header">
+            <div class="rp-panel-icon"><i class="fas fa-cog"></i></div>
+            <div>
+                <div class="rp-panel-title">Report Configuration</div>
+                <div class="rp-panel-sub">Customize your climate report settings</div>
+            </div>
+        </div>
+
+        <form method="POST" id="rpForm">
+
+            <!-- Location -->
+            <div class="rp-field">
+                <div class="rp-field-label"><i class="fas fa-map-marker-alt me-1"></i>Location</div>
+                <div class="rp-select-wrap">
+                    <i class="fas fa-chevron-down rp-select-arrow"></i>
+                    <select name="location" class="rp-select">
+                        {% for city in ['Karachi','Lahore','Islamabad','Quetta','Peshawar','All Pakistan'] %}
+                        <option>{{ city }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <!-- Period -->
+            <div class="rp-field">
+                <div class="rp-field-label"><i class="fas fa-calendar-alt me-1"></i>Analysis Period</div>
+                <div class="rp-select-wrap">
+                    <i class="fas fa-chevron-down rp-select-arrow"></i>
+                    <select name="period" class="rp-select">
+                        {% for p in ['2025','2024','2023','2020-2025','2015-2025'] %}
+                        <option>{{ p }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <!-- Report Includes -->
+            <div class="rp-includes-card">
+                <div class="rp-includes-label"><i class="fas fa-list-check me-1"></i>Report Includes</div>
+                <div class="rp-includes-list">
+                    {% for item, icon in [
+                        ('Climate Summary Statistics',    'fas fa-chart-pie'),
+                        ('Temperature & Rainfall Trends', 'fas fa-chart-line'),
+                        ('AI Model Predictions',          'fas fa-brain'),
+                        ('Anomaly Detection Results',     'fas fa-search'),
+                        ('Climate Risk Assessment',       'fas fa-shield-alt'),
+                        ('Recommendations',               'fas fa-lightbulb'),
+                    ] %}
+                    <div class="rp-include-item" style="animation-delay: {{ loop.index0 * 0.07 }}s">
+                        <div class="rp-inc-check"><i class="fas fa-check"></i></div>
+                        <div class="rp-inc-icon"><i class="{{ icon }}"></i></div>
+                        <span>{{ item }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <button type="submit" class="rp-submit-btn" id="rpSubmit">
+                <span class="rp-submit-inner">
+                    <i class="fas fa-download"></i>
+                    <span>Generate & Download PDF</span>
+                </span>
+                <div class="rp-submit-shine"></div>
+            </button>
+        </form>
+    </div>
+
+    <!-- ── RIGHT: PREVIEW ── -->
+    <div class="rp-preview-panel reveal-on-scroll">
+        <div class="rp-panel-header">
+            <div class="rp-panel-icon rp-icon-preview"><i class="fas fa-eye"></i></div>
+            <div>
+                <div class="rp-panel-title">Report Preview</div>
+                <div class="rp-panel-sub">What your PDF report will contain</div>
+            </div>
+        </div>
+
+        <!-- Mock PDF Preview -->
+        <div class="rp-pdf-mock">
+            <div class="rp-pdf-glow"></div>
+
+            <!-- PDF Header -->
+            <div class="rp-pdf-top">
+                <div class="rp-pdf-logo">
+                    <i class="fas fa-leaf"></i>
+                </div>
+                <div>
+                    <div class="rp-pdf-brand">EarthScape Climate Agency</div>
+                    <div class="rp-pdf-doc-title">Climate Analysis Report</div>
+                </div>
+                <div class="rp-pdf-badge">PDF</div>
+            </div>
+
+            <!-- Mock Sections -->
+            <div class="rp-pdf-sections">
+                {% for title, icon, color in [
+                    ('Climate Summary',      'fas fa-chart-pie',   'rp-sec-green'),
+                    ('Temperature Trends',   'fas fa-chart-line',  'rp-sec-red'),
+                    ('AI Predictions',       'fas fa-brain',       'rp-sec-blue'),
+                    ('Risk Assessment',      'fas fa-shield-alt',  'rp-sec-amber'),
+                    ('Recommendations',      'fas fa-lightbulb',   'rp-sec-teal'),
+                ] %}
+                <div class="rp-pdf-section {{ color }}" style="animation-delay: {{ loop.index0 * 0.1 }}s">
+                    <div class="rp-ps-icon"><i class="{{ icon }}"></i></div>
+                    <div class="rp-ps-content">
+                        <div class="rp-ps-title">{{ title }}</div>
+                        <div class="rp-ps-bars">
+                            <div class="rp-ps-bar" style="width: {{ [55, 80, 65, 70, 45][loop.index0] }}%"></div>
+                            <div class="rp-ps-bar rp-ps-bar-sm" style="width: {{ [40, 60, 50, 55, 35][loop.index0] }}%"></div>
+                        </div>
+                    </div>
+                    <div class="rp-ps-pg">{{ loop.index }}</div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Mock Footer -->
+            <div class="rp-pdf-footer">
+                <span><i class="fas fa-lock me-1"></i>Confidential</span>
+                <span>EarthScape © 2025</span>
+                <span><i class="fas fa-globe me-1"></i>earthscape.ai</span>
+            </div>
+        </div>
+
+        <!-- Stats Row -->
+        <div class="rp-stats-row">
+            <div class="rp-stat-chip">
+                <div class="rp-sc-icon"><i class="fas fa-file-alt"></i></div>
+                <div class="rp-sc-val">6+</div>
+                <div class="rp-sc-lbl">Sections</div>
+            </div>
+            <div class="rp-stat-chip">
+                <div class="rp-sc-icon"><i class="fas fa-chart-bar"></i></div>
+                <div class="rp-sc-val">10+</div>
+                <div class="rp-sc-lbl">Charts</div>
+            </div>
+            <div class="rp-stat-chip">
+                <div class="rp-sc-icon"><i class="fas fa-brain"></i></div>
+                <div class="rp-sc-val">4</div>
+                <div class="rp-sc-lbl">AI Models</div>
+            </div>
+            <div class="rp-stat-chip">
+                <div class="rp-sc-icon"><i class="fas fa-clock"></i></div>
+                <div class="rp-sc-val">&lt;5s</div>
+                <div class="rp-sc-lbl">Generate</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+        </div><!-- end admin-tab-content -->
+    </main>
+</div><!-- end admin-shell -->
+<div class="admin-overlay" id="adminOverlay" onclick="toggleMobileSidebar()"></div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function toggleMobileSidebar() {
+    document.querySelector('.admin-shell').classList.toggle('sidebar-open');
+    document.getElementById('adminOverlay').classList.toggle('active');
+}
+
+document.getElementById('rpForm')?.addEventListener('submit', function() {
+    const btn = document.getElementById('rpSubmit');
+    btn.innerHTML = '<span class="rp-submit-inner"><i class="fas fa-spinner fa-spin"></i><span>Generating PDF...</span></span>';
+    btn.disabled = true;
+});
+
+// Animate mock bars on load
+document.querySelectorAll('.rp-ps-bar').forEach(el => {
+    const w = el.style.width;
+    el.style.width = '0';
+    setTimeout(() => { el.style.width = w; }, 500);
+});
+</script>
+{% endblock %}

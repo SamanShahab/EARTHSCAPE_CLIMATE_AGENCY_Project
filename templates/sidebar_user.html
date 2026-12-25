@@ -1,0 +1,76 @@
+<div class="admin-shell" id="adminShell">
+
+    <aside class="admin-sidebar" id="adminSidebar">
+        <div class="admin-brand">
+            <div class="admin-avatar"><i class="fas fa-user"></i></div>
+            <div>
+                <div class="fw-bold text-white" style="font-size:0.95rem;">{{ session.name }}</div>
+                <div class="admin-role-badge">{{ session.role|capitalize }}</div>
+            </div>
+        </div>
+        <nav class="admin-nav">
+            <a href="{{ url_for('dashboard') }}" class="admin-nav-item {% if request.endpoint == 'dashboard' %}active{% endif %}">
+                <i class="fas fa-tachometer-alt"></i><span class="nav-label">Dashboard</span>
+            </a>
+            <a href="{{ url_for('prediction') }}" class="admin-nav-item {% if request.endpoint == 'prediction' %}active{% endif %}">
+                <i class="fas fa-brain"></i><span class="nav-label">Climate Risk</span>
+            </a>
+            <a href="{{ url_for('linear_regression') }}" class="admin-nav-item {% if request.endpoint == 'linear_regression' %}active{% endif %}">
+                <i class="fas fa-chart-line"></i><span class="nav-label">Temperature Forecast</span>
+            </a>
+            <a href="{{ url_for('knn') }}" class="admin-nav-item {% if request.endpoint == 'knn' %}active{% endif %}">
+                <i class="fas fa-map-pin"></i><span class="nav-label">Similar Locations</span>
+            </a>
+            <a href="{{ url_for('naive_bayes') }}" class="admin-nav-item {% if request.endpoint == 'naive_bayes' %}active{% endif %}">
+                <i class="fas fa-cloud-rain"></i><span class="nav-label">Event Prediction</span>
+            </a>
+            <a href="{{ url_for('kmeans') }}" class="admin-nav-item {% if request.endpoint == 'kmeans' %}active{% endif %}">
+                <i class="fas fa-object-group"></i><span class="nav-label">Climate Clusters</span>
+            </a>
+            <a href="{{ url_for('ann') }}" class="admin-nav-item {% if request.endpoint == 'ann' %}active{% endif %}">
+                <i class="fas fa-network-wired"></i><span class="nav-label">ANN Prediction</span>
+            </a>
+            <a href="{{ url_for('cnn') }}" class="admin-nav-item {% if request.endpoint == 'cnn' %}active{% endif %}">
+                <i class="fas fa-satellite"></i><span class="nav-label">Satellite CNN</span>
+            </a>
+            <a href="{{ url_for('climate_map') }}" class="admin-nav-item {% if request.endpoint == 'climate_map' %}active{% endif %}">
+                <i class="fas fa-map-marked-alt"></i><span class="nav-label">Climate Risk Map</span>
+            </a>
+            <a href="{{ url_for('alerts') }}" class="admin-nav-item {% if request.endpoint == 'alerts' %}active{% endif %}">
+                <i class="fas fa-bell"></i><span class="nav-label">Climate Alerts</span>
+            </a>
+            <a href="{{ url_for('whatif') }}" class="admin-nav-item {% if request.endpoint == 'whatif' %}active{% endif %}">
+                <i class="fas fa-flask"></i><span class="nav-label">What-If Simulator</span>
+            </a>
+            <a href="{{ url_for('climate_score') }}" class="admin-nav-item {% if request.endpoint == 'climate_score' %}active{% endif %}">
+                <i class="fas fa-star"></i><span class="nav-label">Climate Score</span>
+            </a>
+            <a href="{{ url_for('historical_comparison') }}" class="admin-nav-item {% if request.endpoint == 'historical_comparison' %}active{% endif %}">
+                <i class="fas fa-history"></i><span class="nav-label">Historical Comparison</span>
+            </a>
+            <a href="{{ url_for('reports') }}" class="admin-nav-item {% if request.endpoint == 'reports' %}active{% endif %}">
+                <i class="fas fa-file-pdf"></i><span class="nav-label">Reports</span>
+            </a>
+        </nav>
+        <div class="admin-sidebar-footer">
+            <a href="{{ url_for('feedback') }}" class="admin-nav-item {% if request.endpoint == 'feedback' %}active{% endif %}">
+                <i class="fas fa-comment-dots"></i><span class="nav-label">Feedback</span>
+            </a>
+            <a href="{{ url_for('logout') }}" class="admin-nav-item text-danger-soft">
+                <i class="fas fa-sign-out-alt"></i><span class="nav-label">Logout</span>
+            </a>
+        </div>
+    </aside>
+
+    <main class="admin-main">
+        <div class="admin-top-bar">
+            <button class="sidebar-toggle" id="mobileSidebarToggle" onclick="toggleMobileSidebar()">
+                <i class="fas fa-bars"></i>
+            </button>
+            <span class="fw-semibold text-muted" style="font-size:0.88rem;">{{ page_title if page_title else 'Dashboard' }}</span>
+            <div class="admin-top-spacer"></div>
+            <span class="badge bg-success rounded-pill px-3 py-2" style="font-size:0.75rem;">
+                <i class="fas fa-circle me-1" style="font-size:7px"></i>Live Data
+            </span>
+        </div>
+        <div class="admin-tab-content">

@@ -1,0 +1,225 @@
+{% extends 'base.html' %}
+{% block title %}Anomaly Detection - EarthScape{% endblock %}
+{% block content %}
+{% set page_title = 'Anomaly Detection' %}
+{% if session.role == 'user' %}{% include 'sidebar_user.html' %}{% else %}{% include 'sidebar_analytics.html' %}{% endif %}
+<div class="ad2-shell">
+
+    <!-- Header -->
+    <div class="ad2-header ad2-fade-up" style="--d:0ms">
+        <div class="ad2-header-particles">
+            <span class="ad2-p ad2-p1"></span><span class="ad2-p ad2-p2"></span>
+            <span class="ad2-p ad2-p3"></span><span class="ad2-p ad2-p4"></span>
+            <span class="ad2-p ad2-p5"></span><span class="ad2-p ad2-p6"></span>
+        </div>
+        <div class="ad2-header-inner">
+            <div class="ad2-eyebrow"><span class="ad2-live-dot"></span>Statistical Analysis Engine</div>
+            <h2 class="ad2-title"><i class="fas fa-search me-2"></i>Climate Anomaly Detection</h2>
+            <p class="ad2-subtitle">Detect unusual climate patterns using 3-sigma statistical rule across datasets</p>
+            <div class="ad2-badges">
+                <span class="ad2-badge"><i class="fas fa-chart-line me-1"></i>3-Sigma Rule</span>
+                <span class="ad2-badge"><i class="fas fa-thermometer-half me-1"></i>Temperature</span>
+                <span class="ad2-badge"><i class="fas fa-tint me-1"></i>Humidity</span>
+                <span class="ad2-badge"><i class="fas fa-smog me-1"></i>CO&#8322;</span>
+                <span class="ad2-badge"><i class="fas fa-wind me-1"></i>Wind Speed</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Layout -->
+    <div class="ad2-layout">
+
+        <!-- Control Panel -->
+        <div class="ad2-control-panel ad2-fade-up" style="--d:80ms">
+            <div class="ad2-panel-header">
+                <div class="ad2-panel-icon"><i class="fas fa-sliders-h"></i></div>
+                <div>
+                    <div class="ad2-panel-title">Configure Scan</div>
+                    <div class="ad2-panel-sub">Select dataset to analyse</div>
+                </div>
+            </div>
+
+            <div class="ad2-field">
+                <label class="ad2-label"><i class="fas fa-database me-1"></i>Dataset</label>
+                <div class="ad2-select-wrap">
+                    <select class="ad2-select" id="datasetSelect">
+                        <option value="">&mdash; Select Dataset &mdash;</option>
+                        {% for ds in datasets %}
+                        <option value="{{ ds.filename }}">{{ ds.filename }}</option>
+                        {% endfor %}
+                    </select>
+                    <i class="fas fa-chevron-down ad2-select-arrow"></i>
+                </div>
+                {% if not datasets %}
+                <div class="ad2-no-data">
+                    <i class="fas fa-exclamation-triangle me-1"></i>No datasets yet.
+                    <a href="{{ url_for('upload') }}">Upload one</a>
+                </div>
+                {% endif %}
+            </div>
+
+            <button class="ad2-submit-btn" onclick="detectAnomalies()" id="ad2Btn">
+                <span class="ad2-btn-shine"></span>
+                <i class="fas fa-search me-2"></i>Detect Anomalies
+            </button>
+
+            <!-- Method Info -->
+            <div class="ad2-method-card">
+                <div class="ad2-method-icon"><i class="fas fa-flask"></i></div>
+                <div>
+                    <div class="ad2-method-title">Detection Method</div>
+                    <div class="ad2-method-text">3-Sigma Statistical Rule &mdash; values beyond 3 standard deviations from the mean are flagged as anomalies.</div>
+                </div>
+            </div>
+
+            <!-- Stat Counters (updated after scan) -->
+            <div class="ad2-counters" id="ad2Counters" style="display:none">
+                <div class="ad2-counter ad2-cnt-total">
+                    <div class="ad2-cnt-val" id="ad2CntTotal">0</div>
+                    <div class="ad2-cnt-lbl">Total</div>
+                </div>
+                <div class="ad2-counter ad2-cnt-high">
+                    <div class="ad2-cnt-val" id="ad2CntHigh">0</div>
+                    <div class="ad2-cnt-lbl">High Dev</div>
+                </div>
+                <div class="ad2-counter ad2-cnt-params">
+                    <div class="ad2-cnt-val" id="ad2CntParams">0</div>
+                    <div class="ad2-cnt-lbl">Parameters</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Results Panel -->
+        <div class="ad2-results-panel ad2-fade-up" style="--d:160ms">
+            <div class="ad2-panel-header">
+                <div class="ad2-panel-icon ad2-icon-amber"><i class="fas fa-exclamation-triangle"></i></div>
+                <div>
+                    <div class="ad2-panel-title">Detected Anomalies</div>
+                    <div class="ad2-panel-sub" id="ad2ResultSub">Run a scan to see results</div>
+                </div>
+                <span class="ad2-result-badge" id="ad2ResultBadge" style="display:none"></span>
+            </div>
+
+            <div id="anomalyResults">
+                <!-- Empty State -->
+                <div class="ad2-empty" id="ad2Empty">
+                    <div class="ad2-empty-orb"></div>
+                    <div class="ad2-empty-icon"><i class="fas fa-search"></i></div>
+                    <div class="ad2-empty-title">No Scan Running</div>
+                    <p class="ad2-empty-text">Select a dataset from the left panel and click <strong>Detect Anomalies</strong> to begin statistical analysis.</p>
+                    <div class="ad2-empty-tags">
+                        <span><i class="fas fa-thermometer-half me-1"></i>Temperature</span>
+                        <span><i class="fas fa-tint me-1"></i>Humidity</span>
+                        <span><i class="fas fa-cloud-rain me-1"></i>Rainfall</span>
+                        <span><i class="fas fa-smog me-1"></i>CO&#8322;</span>
+                        <span><i class="fas fa-wind me-1"></i>Wind Speed</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+        </div><!-- end admin-tab-content -->
+    </main>
+</div><!-- end admin-shell -->
+<div class="admin-overlay" id="adminOverlay" onclick="toggleMobileSidebar()"></div>
+{% endblock %}
+{% block scripts %}
+<script>
+function detectAnomalies() {
+    const filename = document.getElementById('datasetSelect').value;
+    if (!filename) { alert('Please select a dataset'); return; }
+
+    const btn = document.getElementById('ad2Btn');
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Scanning...';
+    btn.disabled = true;
+
+    document.getElementById('ad2Empty').style.display = 'none';
+    document.getElementById('anomalyResults').innerHTML = `
+        <div class="ad2-loading">
+            <div class="ad2-loading-ring"></div>
+            <div class="ad2-loading-text">Running 3-sigma analysis&hellip;</div>
+        </div>`;
+
+    fetch(`/api/detect-anomalies/${filename}`)
+        .then(r => r.json())
+        .then(data => {
+            btn.innerHTML = '<i class="fas fa-search me-2"></i>Detect Anomalies';
+            btn.disabled = false;
+
+            if (!data.length) {
+                document.getElementById('ad2ResultSub').textContent = 'Scan complete — clean dataset';
+                document.getElementById('ad2ResultBadge').style.display = 'none';
+                document.getElementById('ad2Counters').style.display = 'none';
+                document.getElementById('anomalyResults').innerHTML = `
+                    <div class="ad2-clean">
+                        <div class="ad2-clean-icon"><i class="fas fa-check-circle"></i></div>
+                        <div class="ad2-clean-title">No Anomalies Detected</div>
+                        <p class="ad2-clean-text">All climate parameters are within normal statistical bounds. The dataset looks clean.</p>
+                    </div>`;
+                return;
+            }
+
+            // Count unique params
+            const params = [...new Set(data.map(a => a.parameter))];
+            const highDev = data.filter(a => parseFloat(a.deviation) > 5).length;
+
+            document.getElementById('ad2ResultSub').textContent = data.length + ' anomalies found in ' + filename;
+            const badge = document.getElementById('ad2ResultBadge');
+            badge.textContent = data.length + ' Anomalies';
+            badge.style.display = 'inline-flex';
+
+            // Counters
+            document.getElementById('ad2Counters').style.display = 'grid';
+            document.getElementById('ad2CntTotal').textContent  = data.length;
+            document.getElementById('ad2CntHigh').textContent   = highDev;
+            document.getElementById('ad2CntParams').textContent = params.length;
+
+            // Build cards
+            let html = '<div class="ad2-anomaly-grid">';
+            data.forEach((a, i) => {
+                const dev = parseFloat(a.deviation);
+                const sev = dev > 5 ? 'high' : dev > 3 ? 'medium' : 'low';
+                const sevLabel = dev > 5 ? 'High' : dev > 3 ? 'Medium' : 'Low';
+                html += `
+                <div class="ad2-anomaly-card ad2-sev-${sev} ad2-fade-up" style="--d:${i * 40}ms">
+                    <div class="ad2-ac-top">
+                        <span class="ad2-ac-param">${a.parameter}</span>
+                        <span class="ad2-ac-sev ad2-sev-pill-${sev}">${sevLabel}</span>
+                    </div>
+                    <div class="ad2-ac-location"><i class="fas fa-map-marker-alt me-1"></i>${a.location}</div>
+                    <div class="ad2-ac-vals">
+                        <div class="ad2-ac-val-item">
+                            <div class="ad2-ac-val-lbl">Actual</div>
+                            <div class="ad2-ac-val-num ad2-val-danger">${a.value}</div>
+                        </div>
+                        <div class="ad2-ac-val-item">
+                            <div class="ad2-ac-val-lbl">Expected</div>
+                            <div class="ad2-ac-val-num">${a.expected}</div>
+                        </div>
+                        <div class="ad2-ac-val-item">
+                            <div class="ad2-ac-val-lbl">Deviation</div>
+                            <div class="ad2-ac-val-num ad2-val-dev">+${a.deviation}&sigma;</div>
+                        </div>
+                    </div>
+                    <div class="ad2-ac-bar-wrap">
+                        <div class="ad2-ac-bar ad2-bar-${sev}" style="width:${Math.min(dev/10*100,100)}%"></div>
+                    </div>
+                </div>`;
+            });
+            html += '</div>';
+            document.getElementById('anomalyResults').innerHTML = html;
+        })
+        .catch(() => {
+            btn.innerHTML = '<i class="fas fa-search me-2"></i>Detect Anomalies';
+            btn.disabled = false;
+            document.getElementById('anomalyResults').innerHTML = '<div class="ad2-error"><i class="fas fa-times-circle me-2"></i>Error fetching data. Try again.</div>';
+        });
+}
+function toggleMobileSidebar() {
+    document.querySelector('.admin-shell').classList.toggle('sidebar-open');
+    document.getElementById('adminOverlay').classList.toggle('active');
+}
+</script>
+{% endblock %}

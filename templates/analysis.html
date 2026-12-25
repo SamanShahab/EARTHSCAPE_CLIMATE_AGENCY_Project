@@ -1,0 +1,227 @@
+{% extends 'base.html' %}
+{% block title %}Climate Analysis - EarthScape{% endblock %}
+{% block content %}
+{% set page_title = 'Climate Analysis' %}
+{% if session.role == 'user' %}{% include 'sidebar_user.html' %}{% else %}{% include 'sidebar_analytics.html' %}{% endif %}
+<div class="ca-shell">
+
+    <!-- Header -->
+    <div class="ca-header ca-fade-up" style="--d:0ms">
+        <div class="ca-header-particles">
+            <span class="ca-p ca-p1"></span><span class="ca-p ca-p2"></span>
+            <span class="ca-p ca-p3"></span><span class="ca-p ca-p4"></span>
+            <span class="ca-p ca-p5"></span><span class="ca-p ca-p6"></span>
+        </div>
+        <div class="ca-header-inner">
+            <div class="ca-eyebrow"><span class="ca-live-dot"></span>Trend Analysis Workspace</div>
+            <h2 class="ca-title"><i class="fas fa-chart-area me-2"></i>Climate Trend Analysis</h2>
+            <p class="ca-subtitle">Analyze temperature, rainfall, CO₂ and humidity trends across datasets</p>
+            <div class="ca-badges">
+                <span class="ca-badge"><i class="fas fa-thermometer-half me-1"></i>Temperature</span>
+                <span class="ca-badge"><i class="fas fa-tint me-1"></i>Humidity</span>
+                <span class="ca-badge"><i class="fas fa-cloud-rain me-1"></i>Rainfall</span>
+                <span class="ca-badge"><i class="fas fa-smog me-1"></i>CO₂</span>
+                <span class="ca-badge"><i class="fas fa-wind me-1"></i>Wind Speed</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Layout -->
+    <div class="ca-layout">
+
+        <!-- Control Panel -->
+        <div class="ca-control-panel ca-fade-up" style="--d:80ms">
+            <div class="ca-panel-header">
+                <div class="ca-panel-icon ca-icon-green"><i class="fas fa-sliders-h"></i></div>
+                <div>
+                    <div class="ca-panel-title">Configure Analysis</div>
+                    <div class="ca-panel-sub">Select dataset & parameter</div>
+                </div>
+            </div>
+
+            <div class="ca-field">
+                <label class="ca-label"><i class="fas fa-database me-1"></i>Dataset</label>
+                <div class="ca-select-wrap">
+                    <select class="ca-select" id="dsSelect">
+                        <option value="">— Select Dataset —</option>
+                        {% for ds in datasets %}
+                        <option value="{{ ds.filename }}">{{ ds.filename }} ({{ ds.rows }} rows)</option>
+                        {% endfor %}
+                    </select>
+                    <i class="fas fa-chevron-down ca-select-arrow"></i>
+                </div>
+            </div>
+
+            <div class="ca-field">
+                <label class="ca-label"><i class="fas fa-chart-line me-1"></i>Parameter</label>
+                <div class="ca-param-grid">
+                    {% for col, icon in [('Temperature','fas fa-thermometer-half'),('Humidity','fas fa-tint'),('Rainfall','fas fa-cloud-rain'),('CO2','fas fa-smog'),('Wind_Speed','fas fa-wind')] %}
+                    <label class="ca-param-card">
+                        <input type="radio" name="caParam" value="{{ col }}" {% if loop.first %}checked{% endif %}>
+                        <span class="ca-param-inner">
+                            <i class="{{ icon }}"></i>
+                            <span>{{ col.replace('_',' ') }}</span>
+                        </span>
+                    </label>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <button class="ca-submit-btn" onclick="loadTrend()">
+                <span class="ca-btn-shine"></span>
+                <i class="fas fa-chart-line me-2"></i>Load Trend
+            </button>
+
+            <!-- Parameter Info Cards -->
+            <div class="ca-info-cards">
+                <div class="ca-info-card">
+                    <div class="ca-info-icon"><i class="fas fa-thermometer-half"></i></div>
+                    <div>
+                        <div class="ca-info-title">Avg Temp</div>
+                        <div class="ca-info-val">29.8°C</div>
+                    </div>
+                </div>
+                <div class="ca-info-card">
+                    <div class="ca-info-icon ca-ii-amber"><i class="fas fa-smog"></i></div>
+                    <div>
+                        <div class="ca-info-title">CO₂ Level</div>
+                        <div class="ca-info-val">418 ppm</div>
+                    </div>
+                </div>
+                <div class="ca-info-card">
+                    <div class="ca-info-icon ca-ii-blue"><i class="fas fa-tint"></i></div>
+                    <div>
+                        <div class="ca-info-title">Humidity</div>
+                        <div class="ca-info-val">64%</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chart Panel -->
+        <div class="ca-chart-panel ca-fade-up" style="--d:160ms">
+            <div class="ca-panel-header">
+                <div class="ca-panel-icon ca-icon-green"><i class="fas fa-chart-area"></i></div>
+                <div>
+                    <div class="ca-panel-title">Trend Visualization</div>
+                    <div class="ca-panel-sub" id="caChartSub">Select a dataset and parameter to begin</div>
+                </div>
+                <div class="ca-chart-actions ms-auto">
+                    <span class="ca-chart-badge" id="caChartBadge">Ready</span>
+                </div>
+            </div>
+
+            <!-- Empty State -->
+            <div class="ca-empty" id="caEmpty">
+                <div class="ca-empty-orb"></div>
+                <div class="ca-empty-icon"><i class="fas fa-chart-area"></i></div>
+                <div class="ca-empty-title">No Data Loaded</div>
+                <p class="ca-empty-text">Choose a dataset and climate parameter from the left panel, then click <strong>Load Trend</strong> to visualize the data.</p>
+                <div class="ca-empty-params">
+                    {% for col, icon in [('Temperature','fas fa-thermometer-half'),('Humidity','fas fa-tint'),('Rainfall','fas fa-cloud-rain'),('CO2','fas fa-smog'),('Wind Speed','fas fa-wind')] %}
+                    <span><i class="{{ icon }} me-1"></i>{{ col }}</span>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Chart -->
+            <div class="ca-chart-wrap" id="caChartWrap" style="display:none">
+                <canvas id="trendChart" height="120"></canvas>
+            </div>
+
+            <!-- Stats Row (shown after load) -->
+            <div class="ca-chart-stats" id="caChartStats" style="display:none">
+                <div class="ca-cs-item">
+                    <div class="ca-cs-lbl">Min</div>
+                    <div class="ca-cs-val" id="caStatMin">—</div>
+                </div>
+                <div class="ca-cs-divider"></div>
+                <div class="ca-cs-item">
+                    <div class="ca-cs-lbl">Max</div>
+                    <div class="ca-cs-val" id="caStatMax">—</div>
+                </div>
+                <div class="ca-cs-divider"></div>
+                <div class="ca-cs-item">
+                    <div class="ca-cs-lbl">Average</div>
+                    <div class="ca-cs-val" id="caStatAvg">—</div>
+                </div>
+                <div class="ca-cs-divider"></div>
+                <div class="ca-cs-item">
+                    <div class="ca-cs-lbl">Data Points</div>
+                    <div class="ca-cs-val" id="caStatCount">—</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+        </div><!-- end admin-tab-content -->
+    </main>
+</div><!-- end admin-shell -->
+<div class="admin-overlay" id="adminOverlay" onclick="toggleMobileSidebar()"></div>
+{% endblock %}
+{% block scripts %}
+<script>
+let trendChart = null;
+function loadTrend() {
+    const ds  = document.getElementById('dsSelect').value;
+    const col = document.querySelector('input[name="caParam"]:checked')?.value || 'Temperature';
+    if (!ds) { alert('Please select a dataset first'); return; }
+
+    const btn = document.querySelector('.ca-submit-btn');
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Loading...';
+    btn.disabled = true;
+
+    fetch(`/api/trend-data/${ds}/${col}`)
+        .then(r => r.json())
+        .then(data => {
+            btn.innerHTML = '<i class="fas fa-chart-line me-2"></i>Load Trend';
+            btn.disabled = false;
+            if (data.error) { alert(data.error); return; }
+
+            document.getElementById('caEmpty').style.display     = 'none';
+            document.getElementById('caChartWrap').style.display = 'block';
+            document.getElementById('caChartStats').style.display = 'flex';
+            document.getElementById('caChartSub').textContent = col.replace('_',' ') + ' — ' + ds;
+            document.getElementById('caChartBadge').textContent = data.values.length + ' points';
+
+            const vals = data.values;
+            document.getElementById('caStatMin').textContent   = Math.min(...vals).toFixed(1);
+            document.getElementById('caStatMax').textContent   = Math.max(...vals).toFixed(1);
+            document.getElementById('caStatAvg').textContent   = (vals.reduce((a,b)=>a+b,0)/vals.length).toFixed(1);
+            document.getElementById('caStatCount').textContent = vals.length;
+
+            if (trendChart) trendChart.destroy();
+            trendChart = new Chart(document.getElementById('trendChart').getContext('2d'), {
+                type: 'line',
+                data: {
+                    labels: data.years,
+                    datasets: [{
+                        label: col.replace('_',' '),
+                        data: vals,
+                        borderColor: '#0d6f46',
+                        backgroundColor: 'rgba(13,111,70,0.08)',
+                        borderWidth: 3, tension: 0.42, fill: true,
+                        pointRadius: 5, pointBackgroundColor: '#0d6f46',
+                        pointHoverRadius: 7, pointHoverBackgroundColor: '#34d399'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    animation: { duration: 900, easing: 'easeInOutQuart' },
+                    plugins: { legend: { display: false }, tooltip: { backgroundColor: '#0d6f46', titleColor: '#fff', bodyColor: '#a7f3d0', cornerRadius: 10, padding: 10 } },
+                    scales: {
+                        y: { beginAtZero: false, grid: { color: 'rgba(17,24,39,0.05)' }, ticks: { color: '#6b7280', font: { size: 11 } } },
+                        x: { grid: { display: false }, ticks: { color: '#6b7280', font: { size: 11 } } }
+                    }
+                }
+            });
+        })
+        .catch(() => { btn.innerHTML = '<i class="fas fa-chart-line me-2"></i>Load Trend'; btn.disabled = false; });
+}
+function toggleMobileSidebar() {
+    document.querySelector('.admin-shell').classList.toggle('sidebar-open');
+    document.getElementById('adminOverlay').classList.toggle('active');
+}
+</script>
+{% endblock %}

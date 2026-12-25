@@ -1,0 +1,177 @@
+{% extends 'base.html' %}
+{% block title %}Climate Risk Prediction - EarthScape{% endblock %}
+{% block content %}
+{% set page_title = 'Climate Risk Prediction' %}
+{% include 'sidebar_user.html' %}
+
+<!-- ── PAGE HEADER ── -->
+<div class="cr-header reveal-on-scroll">
+    <div class="cr-header-left">
+        <div class="cr-eyebrow"><span class="cr-dot"></span>AI Risk Intelligence</div>
+        <h2 class="cr-title"><i class="fas fa-brain me-2"></i>Climate Risk Prediction</h2>
+        <p class="cr-subtitle">4 ML models analyze your climate parameters simultaneously — Random Forest, Decision Tree, KNN & Naive Bayes</p>
+    </div>
+    <div class="cr-header-badges">
+        <div class="cr-badge cr-badge-green"><i class="fas fa-robot me-1"></i>4 AI Models</div>
+        <div class="cr-badge cr-badge-blue"><i class="fas fa-bolt me-1"></i>Real-time</div>
+        <div class="cr-badge cr-badge-purple"><i class="fas fa-shield-alt me-1"></i>95.1% Accuracy</div>
+    </div>
+</div>
+
+<!-- ── MAIN LAYOUT ── -->
+<div class="cr-layout">
+
+    <!-- ── LEFT: INPUT FORM ── -->
+    <div class="cr-form-panel reveal-on-scroll">
+        <div class="cr-panel-header">
+            <div class="cr-panel-icon cr-icon-green"><i class="fas fa-sliders-h"></i></div>
+            <div>
+                <div class="cr-panel-title">Climate Parameters</div>
+                <div class="cr-panel-sub">Enter environmental readings below</div>
+            </div>
+        </div>
+
+        <form method="POST" id="crForm">
+            {% set fields = [
+                ('temperature', 'Temperature',  '°C',   '36',   'fas fa-thermometer-half', 'cr-field-red'),
+                ('humidity',    'Humidity',     '%',    '72',   'fas fa-tint',              'cr-field-blue'),
+                ('rainfall',    'Rainfall',     'mm',   '5',    'fas fa-cloud-rain',        'cr-field-teal'),
+                ('wind_speed',  'Wind Speed',   'km/h', '18',   'fas fa-wind',              'cr-field-sky'),
+                ('pressure',    'Pressure',     'hPa',  '1005', 'fas fa-compress-arrows-alt','cr-field-purple'),
+                ('co2',         'CO₂ Level',    'ppm',  '440',  'fas fa-smog',              'cr-field-orange'),
+            ] %}
+            <div class="cr-fields-grid">
+                {% for name, label, unit, ph, icon, cls in fields %}
+                <div class="cr-field {{ cls }}">
+                    <div class="cr-field-label">
+                        <i class="{{ icon }}"></i>{{ label }}
+                        <span class="cr-field-unit">{{ unit }}</span>
+                    </div>
+                    <input type="number" step="0.1" name="{{ name }}"
+                           class="cr-input" placeholder="{{ ph }}" required>
+                </div>
+                {% endfor %}
+            </div>
+
+            <button type="submit" class="cr-submit-btn" id="crSubmit">
+                <span class="cr-submit-inner">
+                    <i class="fas fa-brain"></i>
+                    <span>Predict Climate Risk</span>
+                </span>
+                <div class="cr-submit-shine"></div>
+            </button>
+        </form>
+
+        <!-- Model Info Pills -->
+        <div class="cr-model-pills">
+            {% for name, icon, color in [
+                ('Random Forest','fas fa-tree','cr-pill-green'),
+                ('Decision Tree','fas fa-sitemap','cr-pill-blue'),
+                ('KNN','fas fa-map-pin','cr-pill-purple'),
+                ('Naive Bayes','fas fa-cloud','cr-pill-orange')
+            ] %}
+            <div class="cr-pill {{ color }}"><i class="{{ icon }}"></i>{{ name }}</div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- ── RIGHT: RESULTS ── -->
+    <div class="cr-result-panel reveal-on-scroll">
+        {% if result %}
+
+        <!-- Main Risk Badge -->
+        <div class="cr-result-hero cr-hero-{{ result.main_prediction|lower }}">
+            <div class="cr-result-hero-bg"></div>
+            <div class="cr-result-hero-content">
+                <div class="cr-result-label">Overall Climate Risk</div>
+                <div class="cr-result-badge cr-rb-{{ result.main_prediction|lower }}">
+                    {% if result.main_prediction|lower == 'high' %}
+                        <i class="fas fa-exclamation-triangle"></i>
+                    {% elif result.main_prediction|lower == 'medium' %}
+                        <i class="fas fa-exclamation-circle"></i>
+                    {% else %}
+                        <i class="fas fa-check-circle"></i>
+                    {% endif %}
+                    {{ result.main_prediction|upper }} RISK
+                </div>
+                <div class="cr-result-model-note">Based on Random Forest Model</div>
+            </div>
+        </div>
+
+        <!-- Model Comparison -->
+        <div class="cr-section-title"><i class="fas fa-chart-bar me-2"></i>Model Comparison</div>
+        <div class="cr-model-grid">
+            {% for model_name, model_result in result.model_results.items() %}
+            <div class="cr-model-card cr-mc-{{ model_result.prediction|lower }}">
+                <div class="cr-mc-name">{{ model_name }}</div>
+                <div class="cr-mc-prediction cr-mcp-{{ model_result.prediction|lower }}">
+                    {{ model_result.prediction }}
+                </div>
+                <div class="cr-mc-conf-wrap">
+                    <div class="cr-mc-conf-bar">
+                        <div class="cr-mc-conf-fill cr-mcf-{{ model_result.prediction|lower }}"
+                             style="width:{{ model_result.confidence }}%"></div>
+                    </div>
+                    <span class="cr-mc-conf-pct">{{ model_result.confidence }}%</span>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Feature Importance -->
+        <div class="cr-section-title mt-3"><i class="fas fa-list-ol me-2"></i>Feature Importance</div>
+        <div class="cr-features">
+            {% for feature, importance in result.feature_importance.items() %}
+            <div class="cr-feat-row">
+                <div class="cr-feat-name">{{ feature }}</div>
+                <div class="cr-feat-bar-wrap">
+                    <div class="cr-feat-bar" style="width:{{ importance }}%"></div>
+                </div>
+                <div class="cr-feat-pct">{{ importance }}%</div>
+            </div>
+            {% endfor %}
+        </div>
+
+        {% else %}
+
+        <!-- Empty State -->
+        <div class="cr-empty">
+            <div class="cr-empty-orb"></div>
+            <div class="cr-empty-icon"><i class="fas fa-brain"></i></div>
+            <h5 class="cr-empty-title">Ready to Analyze</h5>
+            <p class="cr-empty-text">Enter climate parameters on the left and let 4 AI models predict the risk level simultaneously.</p>
+            <div class="cr-empty-models">
+                <span>🌲 Random Forest</span>
+                <span>🌿 Decision Tree</span>
+                <span>📍 KNN</span>
+                <span>☁️ Naive Bayes</span>
+            </div>
+        </div>
+
+        {% endif %}
+    </div>
+</div>
+
+        </div><!-- end admin-tab-content -->
+    </main>
+</div><!-- end admin-shell -->
+<div class="admin-overlay" id="adminOverlay" onclick="toggleMobileSidebar()"></div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Submit button loading state
+document.getElementById('crForm')?.addEventListener('submit', function() {
+    const btn = document.getElementById('crSubmit');
+    btn.innerHTML = '<span class="cr-submit-inner"><i class="fas fa-spinner fa-spin"></i><span>Analyzing...</span></span>';
+    btn.disabled = true;
+});
+
+// Animate bars on load
+document.querySelectorAll('.cr-feat-bar, .cr-mc-conf-fill, .db-snap-fill').forEach(el => {
+    const w = el.style.width;
+    el.style.width = '0';
+    setTimeout(() => { el.style.width = w; }, 300);
+});
+</script>
+{% endblock %}

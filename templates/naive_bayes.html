@@ -1,0 +1,178 @@
+{% extends 'base.html' %}
+{% block title %}Event Prediction - EarthScape{% endblock %}
+{% block content %}
+{% set page_title = 'Event Prediction (Naive Bayes)' %}
+{% include 'sidebar_user.html' %}
+
+<!-- ── PAGE HEADER ── -->
+<div class="ep-header reveal-on-scroll">
+    <div class="ep-header-bg"></div>
+    <div class="ep-header-particles">
+        <span></span><span></span><span></span><span></span><span></span>
+    </div>
+    <div class="ep-header-left">
+        <div class="ep-eyebrow"><span class="ep-dot"></span>Naive Bayes Classifier</div>
+        <h2 class="ep-title"><i class="fas fa-cloud-bolt me-2"></i>Climate Event Prediction</h2>
+        <p class="ep-subtitle">AI-powered detection of Heatwaves, Storms, Droughts & more from climate parameters</p>
+    </div>
+    <div class="ep-header-badges">
+        <div class="ep-badge ep-badge-green"><i class="fas fa-bolt me-1"></i>Real-time</div>
+        <div class="ep-badge ep-badge-teal"><i class="fas fa-brain me-1"></i>Naive Bayes</div>
+        <div class="ep-badge ep-badge-amber"><i class="fas fa-shield-alt me-1"></i>High Accuracy</div>
+    </div>
+</div>
+
+<!-- ── MAIN LAYOUT ── -->
+<div class="ep-layout">
+
+    <!-- ── LEFT: INPUT FORM ── -->
+    <div class="ep-form-panel reveal-on-scroll">
+        <div class="ep-panel-header">
+            <div class="ep-panel-icon">
+                <i class="fas fa-sliders-h"></i>
+            </div>
+            <div>
+                <div class="ep-panel-title">Climate Parameters</div>
+                <div class="ep-panel-sub">Enter environmental readings to predict event</div>
+            </div>
+        </div>
+
+        <form method="POST" id="epForm">
+            <div class="ep-fields-grid">
+                {% for name, label, unit, ph, icon, cls in [
+                    ('temperature','Temperature','°C','42','fas fa-thermometer-half','ep-f-red'),
+                    ('humidity','Humidity','%','76','fas fa-tint','ep-f-blue'),
+                    ('wind_speed','Wind Speed','km/h','18','fas fa-wind','ep-f-sky'),
+                    ('rainfall','Rainfall','mm','0','fas fa-cloud-rain','ep-f-teal'),
+                    ('pressure','Pressure','hPa','1005','fas fa-compress-arrows-alt','ep-f-purple'),
+                    ('co2','CO₂ Level','ppm','440','fas fa-smog','ep-f-orange')
+                ] %}
+                <div class="ep-field {{ cls }}">
+                    <div class="ep-field-label">
+                        <i class="{{ icon }}"></i>{{ label }}
+                        <span class="ep-field-unit">{{ unit }}</span>
+                    </div>
+                    <input type="number" step="0.1" name="{{ name }}"
+                           class="ep-input" placeholder="{{ ph }}" required>
+                </div>
+                {% endfor %}
+            </div>
+
+            <button type="submit" class="ep-submit-btn" id="epSubmit">
+                <span class="ep-submit-inner">
+                    <i class="fas fa-bolt"></i>
+                    <span>Predict Climate Event</span>
+                </span>
+                <div class="ep-submit-shine"></div>
+            </button>
+        </form>
+
+        <!-- Event Types Info -->
+        <div class="ep-event-types">
+            <div class="ep-et-label"><i class="fas fa-info-circle me-1"></i>Detectable Events</div>
+            <div class="ep-et-grid">
+                <div class="ep-et-chip ep-et-fire">🔥 Heatwave</div>
+                <div class="ep-et-chip ep-et-rain">🌧️ Heavy Rain</div>
+                <div class="ep-et-chip ep-et-drought">🌵 Drought</div>
+                <div class="ep-et-chip ep-et-storm">🌪️ Storm</div>
+                <div class="ep-et-chip ep-et-normal">🌤️ Normal</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── RIGHT: RESULTS ── -->
+    <div class="ep-result-panel reveal-on-scroll">
+        {% if result %}
+
+        <!-- Main Event Badge -->
+        <div class="ep-result-hero">
+            <div class="ep-result-hero-glow"></div>
+            <div class="ep-result-hero-content">
+                <div class="ep-result-label">Predicted Climate Event</div>
+                <div class="ep-event-icon-wrap">
+                    {% if result.event == 'Heatwave' %}🔥
+                    {% elif result.event == 'Heavy Rain' %}🌧️
+                    {% elif result.event == 'Drought' %}🌵
+                    {% elif result.event == 'Storm' %}🌪️
+                    {% else %}🌤️{% endif %}
+                </div>
+                <div class="ep-event-name">{{ result.event }}</div>
+                <div class="ep-conf-wrap">
+                    <div class="ep-conf-label">Confidence</div>
+                    <div class="ep-conf-bar-outer">
+                        <div class="ep-conf-bar-fill" style="width:{{ result.confidence }}%"></div>
+                    </div>
+                    <div class="ep-conf-pct">{{ result.confidence }}%</div>
+                </div>
+                <div class="ep-model-note"><i class="fas fa-robot me-1"></i>Naive Bayes Classifier</div>
+            </div>
+        </div>
+
+        {% if result.recommendations %}
+        <!-- Recommendations -->
+        <div class="ep-rec-section">
+            <div class="ep-rec-header">
+                <div class="ep-rec-icon"><i class="fas fa-lightbulb"></i></div>
+                <div>
+                    <div class="ep-rec-title">AI Recommendations</div>
+                    <div class="ep-rec-sub">Actions based on predicted event</div>
+                </div>
+            </div>
+            <div class="ep-rec-list">
+                {% for rec in result.recommendations %}
+                <div class="ep-rec-item" style="animation-delay: {{ loop.index0 * 0.08 }}s">
+                    <div class="ep-rec-check"><i class="fas fa-check"></i></div>
+                    <span>{{ rec }}</span>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        {% else %}
+
+        <!-- Empty State -->
+        <div class="ep-empty">
+            <div class="ep-empty-rings">
+                <span></span><span></span><span></span>
+            </div>
+            <div class="ep-empty-icon">
+                <i class="fas fa-cloud-bolt"></i>
+            </div>
+            <h5 class="ep-empty-title">Ready to Predict</h5>
+            <p class="ep-empty-text">Enter climate parameters on the left and let Naive Bayes AI detect the upcoming weather event.</p>
+            <div class="ep-empty-events">
+                <span>🔥 Heatwave</span>
+                <span>🌧️ Heavy Rain</span>
+                <span>🌵 Drought</span>
+                <span>🌪️ Storm</span>
+                <span>🌤️ Normal</span>
+            </div>
+        </div>
+
+        {% endif %}
+    </div>
+</div>
+
+        </div><!-- end admin-tab-content -->
+    </main>
+</div><!-- end admin-shell -->
+<div class="admin-overlay" id="adminOverlay" onclick="toggleMobileSidebar()"></div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.getElementById('epForm')?.addEventListener('submit', function() {
+    const btn = document.getElementById('epSubmit');
+    btn.innerHTML = '<span class="ep-submit-inner"><i class="fas fa-spinner fa-spin"></i><span>Analyzing...</span></span>';
+    btn.disabled = true;
+});
+
+// Animate confidence bar on load
+document.querySelectorAll('.ep-conf-bar-fill').forEach(el => {
+    const w = el.style.width;
+    el.style.width = '0';
+    setTimeout(() => { el.style.width = w; }, 400);
+});
+</script>
+{% endblock %}

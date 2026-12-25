@@ -1,0 +1,233 @@
+{% extends 'base.html' %}
+{% block title %}EarthScape - Climate Intelligence Platform{% endblock %}
+{% block content %}
+
+<section class="hero-section">
+    <div class="hero-bg-slides">
+        <div class="hero-bg-slide"></div>
+        <div class="hero-bg-slide"></div>
+        <div class="hero-bg-slide"></div>
+        <div class="hero-bg-slide"></div>
+    </div>
+    <div class="container hero-content">
+        <div class="hero-grid">
+            <div class="reveal-on-scroll">
+                <div class="hero-badge"><i class="fas fa-satellite me-2"></i>AI-Powered Climate Intelligence</div>
+                <h1 class="hero-title">EarthScape</h1>
+                <p class="hero-subtitle">Climate Intelligence Agency</p>
+                <p class="hero-lead">
+                    From early warning systems to predictive climate risk mapping, EarthScape transforms raw environmental data into strategic intelligence for resilient planning.
+                </p>
+                <div class="hero-actions">
+                    <a href="{{ url_for('register') }}" class="primary-btn">
+                        <i class="fas fa-rocket"></i>Get Started
+                    </a>
+                    <a href="{{ url_for('login') }}" class="secondary-btn">
+                        <i class="fas fa-sign-in-alt"></i>Login
+                    </a>
+                </div>
+            </div>
+
+            <div class="hero-panel reveal-on-scroll">
+                <div class="hero-visual">
+                    <div class="metric-floating top">
+                        <span class="small text-muted">Climate Risk</span>
+                        <strong>24.8%</strong>
+                    </div>
+                    <div class="metric-floating bottom">
+                        <span class="small text-muted">Forecast Accuracy</span>
+                        <strong>95.1%</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="stats-bar">
+    <div class="container">
+        <div class="stats-shell reveal-on-scroll">
+            <div class="row text-center g-3">
+                <div class="col-6 col-md-3">
+                    <div class="stat-item">
+                        <div class="stat-number">8</div>
+                        <div class="stat-label">AI Models</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="stat-item">
+                        <div class="stat-number">95.1%</div>
+                        <div class="stat-label">Accuracy</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="stat-item">
+                        <div class="stat-number">10K+</div>
+                        <div class="stat-label">Data Points</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="stat-item">
+                        <div class="stat-number">Live</div>
+                        <div class="stat-label">Monitoring</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section-wrap">
+    <div class="container">
+        <div class="section-header reveal-on-scroll">
+            <div class="section-eyebrow">Why EarthScape</div>
+            <h2 class="section-title">Modern climate intelligence for smarter action</h2>
+            <p class="section-description">Detailed forecasting, risk analysis and real-time insights designed for governments, planners, researchers and sustainability teams.</p>
+        </div>
+
+        <div class="feature-grid">
+            {% set features = [
+                ('fas fa-brain', 'AI Climate Prediction', 'Random Forest, Decision Tree, KNN, Naive Bayes and ANN models built for high-confidence risk prediction.', 'success'),
+                ('fas fa-chart-line', 'Temperature Forecasting', 'Linear regression signals for rainfall, temperature and environmental trend forecasting with future scenario modeling.', 'primary'),
+                ('fas fa-satellite', 'Satellite CNN Analysis', 'Deep-learning powered land classification and environmental change detection using satellite imagery.', 'warning'),
+                ('fas fa-map-marked-alt', 'Climate Risk Map', 'Interactive geospatial intelligence to visualize hotspots, vulnerability zones and cluster patterns.', 'danger'),
+                ('fas fa-flask', 'What-If Simulator', 'Simulate policy, emissions and rainfall scenarios before making high-stakes climate decisions.', 'info'),
+                ('fas fa-bell', 'Smart Alert System', 'Actionable alerts and early warnings generated from climate anomalies and threshold conditions.', 'success'),
+                ('fas fa-history', 'Historical Comparison', 'Track long-term environmental shifts to uncover deterioration and improvement trends over time.', 'primary'),
+                ('fas fa-file-pdf', 'Executive Reports', 'Generate polished PDF summaries for stakeholders, analysis teams and mission-critical planning.', 'warning'),
+            ] %}
+            {% for icon, title, desc, color in features %}
+            <div class="feature-card reveal-on-scroll">
+                <div class="feature-icon text-{{ color }}"><i class="{{ icon }}"></i></div>
+                <h5>{{ title }}</h5>
+                <p>{{ desc }}</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section class="section-wrap bg-transparent">
+    <div class="container">
+        <div class="showcase-grid">
+            <div class="showcase-image reveal-on-scroll"></div>
+            <div class="showcase-card reveal-on-scroll">
+                <div class="section-eyebrow">Operational insight</div>
+                <h2 class="section-title text-start">Data-driven climate decisions with enterprise polish</h2>
+                <p class="section-description text-start">EarthScape combines machine learning, geospatial analysis and monitoring workflows into one intelligent platform for climate planning and resilience.</p>
+                <ul class="check-list">
+                    <li><i class="fas fa-check"></i> Real-time environmental monitoring and anomaly detection</li>
+                    <li><i class="fas fa-check"></i> Predictive modeling for climate risk and extreme events</li>
+                    <li><i class="fas fa-check"></i> Visual dashboards built for leadership and technical teams</li>
+                    <li><i class="fas fa-check"></i> Scenario simulations for strategic adaptation planning</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section-wrap">
+    <div class="container">
+        <div class="section-header reveal-on-scroll">
+            <div class="section-eyebrow">AI stack</div>
+            <h2 class="section-title">Algorithms powering climate foresight</h2>
+        </div>
+
+        <div class="algo-tiles-grid">
+            {% set algo_tiles = [
+                ('fas fa-chart-line',    'Linear Regression',  'Temperature Forecast',   'primary',   'Supervised'),
+                ('fas fa-tree',          'Decision Tree',      'Risk Classification',     'success',   'Supervised'),
+                ('fas fa-map-pin',       'KNN',                'Similar Locations',       'info',      'Supervised'),
+                ('fas fa-filter',        'Naive Bayes',        'Event Prediction',        'warning',   'Supervised'),
+                ('fas fa-random',        'Random Forest',      'Risk Modeling',           'danger',    'Supervised'),
+                ('fas fa-object-group',  'K-Means',            'Climate Clustering',      'purple',    'Unsupervised'),
+                ('fas fa-brain',         'ANN',                'Advanced Prediction',     'dark',      'Deep Learning'),
+                ('fas fa-satellite',     'CNN',                'Satellite Analysis',      'blue',      'Deep Learning'),
+            ] %}
+            {% for icon, name, use, color, category in algo_tiles %}
+            <div class="algo-tile reveal-on-scroll algo-color-{{ color }}">
+                <div class="algo-tile-icon"><i class="{{ icon }}"></i></div>
+                <div class="algo-tile-body">
+                    <div class="algo-tile-name">{{ name }}</div>
+                    <div class="algo-tile-use">{{ use }}</div>
+                </div>
+                <div class="algo-tile-tag">{{ category }}</div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section class="cta-section reveal-on-scroll">
+    <div class="container text-center">
+        <div class="cta-eyebrow"><i class="fas fa-leaf"></i> Start Today</div>
+        <h2>Build climate resilience with confidence</h2>
+        <p>Unlock AI-powered insight today with a platform designed for modern environmental decision-making and long-term sustainability.</p>
+        <a href="{{ url_for('register') }}" class="primary-btn">
+            <i class="fas fa-user-plus"></i>Create Account
+        </a>
+    </div>
+</section>
+
+<footer class="footer">
+    <div class="container">
+        <div class="footer-grid">
+
+            <div class="footer-brand">
+                <div class="footer-logo"><i class="fas fa-globe-americas"></i> EarthScape</div>
+                <p class="footer-tagline">AI-powered climate intelligence for governments, planners and sustainability teams worldwide.</p>
+                <div class="footer-socials">
+                    <a href="#" class="footer-social-btn"><i class="fab fa-twitter"></i></a>
+                    <a href="#" class="footer-social-btn"><i class="fab fa-linkedin-in"></i></a>
+                    <a href="#" class="footer-social-btn"><i class="fab fa-github"></i></a>
+                    <a href="#" class="footer-social-btn"><i class="fas fa-envelope"></i></a>
+                </div>
+            </div>
+
+            <div class="footer-col">
+                <div class="footer-col-title">Platform</div>
+                <ul class="footer-links">
+                    <li><a href="{{ url_for('dashboard') }}"><i class="fas fa-chart-bar"></i> Dashboard</a></li>
+                    <li><a href="{{ url_for('prediction') }}"><i class="fas fa-brain"></i> AI Prediction</a></li>
+                    <li><a href="{{ url_for('linear_regression') }}"><i class="fas fa-chart-line"></i> Forecasting</a></li>
+                    <li><a href="{{ url_for('climate_map') }}"><i class="fas fa-map-marked-alt"></i> Risk Map</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-col">
+                <div class="footer-col-title">Tools</div>
+                <ul class="footer-links">
+                    <li><a href="{{ url_for('whatif') }}"><i class="fas fa-flask"></i> Simulator</a></li>
+                    <li><a href="{{ url_for('alerts') }}"><i class="fas fa-bell"></i> Alerts</a></li>
+                    <li><a href="{{ url_for('historical_comparison') }}"><i class="fas fa-history"></i> Historical</a></li>
+                    <li><a href="{{ url_for('reports') }}"><i class="fas fa-file-pdf"></i> Reports</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-col">
+                <div class="footer-col-title">Live Stats</div>
+                <div class="footer-stats">
+                    <div class="footer-stat">
+                        <span class="footer-stat-num">95.1%</span>
+                        <span class="footer-stat-label">Forecast Accuracy</span>
+                    </div>
+                    <div class="footer-stat">
+                        <span class="footer-stat-num">8</span>
+                        <span class="footer-stat-label">AI Models Active</span>
+                    </div>
+                    <div class="footer-stat">
+                        <span class="footer-stat-num">10K+</span>
+                        <span class="footer-stat-label">Data Points</span>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="footer-bottom">
+            <span>&copy; 2025 EarthScape Climate Agency. All rights reserved.</span>
+            <span class="footer-bottom-badge"><i class="fas fa-shield-alt"></i> Secure &amp; Trusted Platform</span>
+        </div>
+    </div>
+</footer>
+{% endblock %}

@@ -1,0 +1,56 @@
+<div class="admin-shell" id="adminShell">
+    <aside class="admin-sidebar" id="adminSidebar">
+        <div class="admin-brand">
+            <div class="admin-avatar"><i class="fas fa-chart-bar"></i></div>
+            <div>
+                <div class="fw-bold text-white" style="font-size:0.95rem;">{{ session.name }}</div>
+                <div class="admin-role-badge">{{ session.role|capitalize }}</div>
+            </div>
+        </div>
+        <nav class="admin-nav">
+            <a href="{{ url_for('analytics') }}" class="admin-nav-item {% if request.endpoint == 'analytics' %}active{% endif %}">
+                <i class="fas fa-chart-bar"></i><span class="nav-label">Analytics</span>
+            </a>
+            <a href="{{ url_for('analysis') }}" class="admin-nav-item {% if request.endpoint == 'analysis' %}active{% endif %}">
+                <i class="fas fa-chart-area"></i><span class="nav-label">Climate Analysis</span>
+            </a>
+            <a href="{{ url_for('anomaly_detection') }}" class="admin-nav-item {% if request.endpoint == 'anomaly_detection' %}active{% endif %}">
+                <i class="fas fa-search"></i><span class="nav-label">Anomaly Detection</span>
+            </a>
+            <a href="{{ url_for('model_comparison') }}" class="admin-nav-item {% if request.endpoint == 'model_comparison' %}active{% endif %}">
+                <i class="fas fa-chart-bar"></i><span class="nav-label">Model Comparison</span>
+            </a>
+            <a href="{{ url_for('historical_comparison') }}" class="admin-nav-item {% if request.endpoint == 'historical_comparison' %}active{% endif %}">
+                <i class="fas fa-history"></i><span class="nav-label">Historical Comparison</span>
+            </a>
+            <a href="{{ url_for('climate_map') }}" class="admin-nav-item {% if request.endpoint == 'climate_map' %}active{% endif %}">
+                <i class="fas fa-map"></i><span class="nav-label">Climate Risk Map</span>
+            </a>
+            <a href="{{ url_for('reports') }}" class="admin-nav-item {% if request.endpoint == 'reports' %}active{% endif %}">
+                <i class="fas fa-file-pdf"></i><span class="nav-label">Reports</span>
+            </a>
+        </nav>
+        <div class="admin-sidebar-footer">
+            {% if session.role == 'admin' %}
+            <a href="{{ url_for('admin') }}" class="admin-nav-item">
+                <i class="fas fa-shield-alt"></i><span class="nav-label">Admin Panel</span>
+            </a>
+            {% endif %}
+            <a href="{{ url_for('logout') }}" class="admin-nav-item text-danger-soft">
+                <i class="fas fa-sign-out-alt"></i><span class="nav-label">Logout</span>
+            </a>
+        </div>
+    </aside>
+
+    <main class="admin-main">
+        <div class="admin-top-bar">
+            <button class="sidebar-toggle" id="mobileSidebarToggle" onclick="toggleMobileSidebar()">
+                <i class="fas fa-bars"></i>
+            </button>
+            <span class="fw-semibold text-muted" style="font-size:0.88rem;">{{ page_title if page_title else 'Analytics' }}</span>
+            <div class="admin-top-spacer"></div>
+            <span class="badge bg-success rounded-pill px-3 py-2" style="font-size:0.75rem;">
+                <i class="fas fa-circle me-1" style="font-size:7px"></i>Live Data
+            </span>
+        </div>
+        <div class="admin-tab-content">

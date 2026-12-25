@@ -1,0 +1,164 @@
+{% extends 'base.html' %}
+{% block title %}Feedback - EarthScape{% endblock %}
+{% block content %}
+{% set page_title = 'Feedback' %}
+{% include 'sidebar_user.html' %}
+
+<div class="fb-wrapper">
+
+    <!-- Header -->
+    <div class="fb-header">
+        <div class="fb-particles">
+            <span class="fb-p fb-p1"></span><span class="fb-p fb-p2"></span>
+            <span class="fb-p fb-p3"></span><span class="fb-p fb-p4"></span>
+            <span class="fb-p fb-p5"></span><span class="fb-p fb-p6"></span>
+        </div>
+        <div class="fb-header-inner">
+            <div class="fb-eyebrow">Support & Community</div>
+            <h2 class="fb-title"><i class="fas fa-comment-dots me-2"></i>Feedback & Support</h2>
+            <p class="fb-subtitle">Share your experience, report issues, or suggest improvements</p>
+            <div class="fb-badges">
+                <span class="fb-badge"><i class="fas fa-shield-alt me-1"></i>Secure</span>
+                <span class="fb-badge"><i class="fas fa-bolt me-1"></i>Instant Submit</span>
+                <span class="fb-badge"><i class="fas fa-heart me-1"></i>We Read Every Message</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Flash messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+        {% for cat, msg in messages %}
+        <div class="fb-alert fb-alert-{{ cat }}">
+            <i class="fas fa-{% if cat == 'success' %}check-circle{% else %}exclamation-circle{% endif %} me-2"></i>{{ msg }}
+        </div>
+        {% endfor %}
+    {% endif %}
+    {% endwith %}
+
+    <div class="fb-layout">
+
+        <!-- Left: Info Panel -->
+        <div class="fb-info-panel">
+            <div class="fb-info-icon-wrap">
+                <div class="fb-info-icon"><i class="fas fa-leaf"></i></div>
+                <div class="fb-info-rings">
+                    <span class="fb-ring fb-ring1"></span>
+                    <span class="fb-ring fb-ring2"></span>
+                    <span class="fb-ring fb-ring3"></span>
+                </div>
+            </div>
+            <h3 class="fb-info-title">Your Voice Matters</h3>
+            <p class="fb-info-text">Help us improve EarthScape Climate Agency by sharing your thoughts.</p>
+
+            <div class="fb-info-items">
+                <div class="fb-info-item">
+                    <div class="fb-info-item-icon"><i class="fas fa-bug"></i></div>
+                    <div>
+                        <div class="fb-info-item-title">Report a Bug</div>
+                        <div class="fb-info-item-sub">Found something broken? Let us know</div>
+                    </div>
+                </div>
+                <div class="fb-info-item">
+                    <div class="fb-info-item-icon"><i class="fas fa-lightbulb"></i></div>
+                    <div>
+                        <div class="fb-info-item-title">Suggest a Feature</div>
+                        <div class="fb-info-item-sub">Ideas to make EarthScape better</div>
+                    </div>
+                </div>
+                <div class="fb-info-item">
+                    <div class="fb-info-item-icon"><i class="fas fa-question-circle"></i></div>
+                    <div>
+                        <div class="fb-info-item-title">Get Support</div>
+                        <div class="fb-info-item-sub">Need help? We respond within 24h</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right: Form -->
+        <div class="fb-form-panel">
+            <div class="fb-form-header">
+                <i class="fas fa-paper-plane me-2"></i>Send Your Feedback
+            </div>
+            <form method="POST" class="fb-form" id="fbForm">
+                <div class="fb-form-grid">
+                    <div class="fb-field">
+                        <label class="fb-label"><i class="fas fa-user me-1"></i>Name</label>
+                        <input type="text" name="name" class="fb-input" value="{{ session.name }}" required>
+                    </div>
+                    <div class="fb-field">
+                        <label class="fb-label"><i class="fas fa-envelope me-1"></i>Email</label>
+                        <input type="email" name="email" class="fb-input" value="{{ session.email }}" required>
+                    </div>
+                </div>
+
+                <div class="fb-field">
+                    <label class="fb-label"><i class="fas fa-tag me-1"></i>Subject</label>
+                    <input type="text" name="subject" class="fb-input" placeholder="What is this about?" required>
+                </div>
+
+                <div class="fb-field">
+                    <label class="fb-label"><i class="fas fa-comment-alt me-1"></i>Message</label>
+                    <textarea name="message" class="fb-input fb-textarea" rows="4" placeholder="Describe your feedback in detail..." required></textarea>
+                </div>
+
+                <!-- Star Rating -->
+                <div class="fb-field">
+                    <label class="fb-label"><i class="fas fa-star me-1"></i>Rate EarthScape</label>
+                    <div class="fb-stars">
+                        {% for i in range(5, 0, -1) %}
+                        <input type="radio" name="rating" value="{{ i }}" id="star{{ i }}" {% if i == 5 %}checked{% endif %}>
+                        <label for="star{{ i }}" class="fb-star-label" title="{{ i }} star{% if i > 1 %}s{% endif %}">
+                            <i class="fas fa-star"></i>
+                        </label>
+                        {% endfor %}
+                        <span class="fb-star-text" id="starText">Excellent</span>
+                    </div>
+                </div>
+
+                <button type="submit" class="fb-submit" id="fbSubmit">
+                    <span class="fb-submit-shine"></span>
+                    <i class="fas fa-paper-plane me-2"></i>
+                    <span id="fbBtnText">Submit Feedback</span>
+                </button>
+            </form>
+        </div>
+
+    </div>
+</div>
+
+        </div><!-- end admin-tab-content -->
+    </main>
+</div><!-- end admin-shell -->
+<div class="admin-overlay" id="adminOverlay" onclick="toggleMobileSidebar()"></div>
+{% endblock %}
+{% block scripts %}
+<script>
+// Star rating label text
+const starLabels = {5:'Excellent',4:'Very Good',3:'Good',2:'Fair',1:'Poor'};
+document.querySelectorAll('input[name="rating"]').forEach(r => {
+    r.addEventListener('change', () => {
+        document.getElementById('starText').textContent = starLabels[r.value];
+    });
+});
+
+// Submit loading state
+document.getElementById('fbForm').addEventListener('submit', () => {
+    const btn = document.getElementById('fbSubmit');
+    btn.classList.add('fb-loading');
+    document.getElementById('fbBtnText').textContent = 'Sending...';
+});
+
+// Animate form fields on load
+document.querySelectorAll('.fb-field').forEach((f, i) => {
+    f.style.animationDelay = `${i * 0.08}s`;
+    f.classList.add('fb-field-animate');
+});
+
+function toggleMobileSidebar() {
+    document.querySelector('.admin-shell').classList.toggle('sidebar-open');
+    document.getElementById('adminOverlay').classList.toggle('active');
+}
+</script>
+{% endblock %}

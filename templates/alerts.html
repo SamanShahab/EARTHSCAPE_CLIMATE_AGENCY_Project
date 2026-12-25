@@ -1,0 +1,150 @@
+{% extends 'base.html' %}
+{% block title %}Climate Alerts - EarthScape{% endblock %}
+{% block content %}
+{% set page_title = 'Climate Alerts' %}
+{% include 'sidebar_user.html' %}
+
+<!-- ── PAGE HEADER ── -->
+<div class="ca-header reveal-on-scroll">
+    <div class="ca-header-bg"></div>
+    <div class="ca-header-particles">
+        <span></span><span></span><span></span><span></span><span></span><span></span>
+    </div>
+    <div class="ca-header-left">
+        <div class="ca-eyebrow"><span class="ca-dot"></span>ML-Powered Monitoring</div>
+        <h2 class="ca-title"><i class="fas fa-bell me-2"></i>Climate Alerts</h2>
+        <p class="ca-subtitle">Automated real-time climate alert system — AI detects Heatwaves, Storms, Floods & more</p>
+    </div>
+    <div class="ca-header-right">
+        <div class="ca-header-badges">
+            <div class="ca-badge ca-badge-green"><i class="fas fa-robot me-1"></i>ML Powered</div>
+            <div class="ca-badge ca-badge-teal"><i class="fas fa-bolt me-1"></i>Real-time</div>
+            {% if alerts %}
+            <div class="ca-badge ca-badge-red"><i class="fas fa-exclamation-triangle me-1"></i>{{ alerts|length }} Active</div>
+            {% else %}
+            <div class="ca-badge ca-badge-safe"><i class="fas fa-check-circle me-1"></i>All Clear</div>
+            {% endif %}
+        </div>
+        {% if alerts %}
+        <div class="ca-alert-count-wrap">
+            <div class="ca-alert-count-ring"></div>
+            <div class="ca-alert-count">{{ alerts|length }}</div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+{% if alerts %}
+
+<!-- ── SEVERITY SUMMARY ── -->
+<div class="ca-summary-row reveal-on-scroll">
+    {% set critical_count = alerts | selectattr('severity', 'equalto', 'Critical') | list | length %}
+    {% set high_count     = alerts | selectattr('severity', 'equalto', 'High')     | list | length %}
+    {% set medium_count   = alerts | selectattr('severity', 'equalto', 'Medium')   | list | length %}
+    <div class="ca-sum-card ca-sum-critical">
+        <div class="ca-sum-icon"><i class="fas fa-radiation-alt"></i></div>
+        <div class="ca-sum-val">{{ critical_count }}</div>
+        <div class="ca-sum-lbl">Critical</div>
+    </div>
+    <div class="ca-sum-card ca-sum-high">
+        <div class="ca-sum-icon"><i class="fas fa-exclamation-triangle"></i></div>
+        <div class="ca-sum-val">{{ high_count }}</div>
+        <div class="ca-sum-lbl">High</div>
+    </div>
+    <div class="ca-sum-card ca-sum-medium">
+        <div class="ca-sum-icon"><i class="fas fa-exclamation-circle"></i></div>
+        <div class="ca-sum-val">{{ medium_count }}</div>
+        <div class="ca-sum-lbl">Medium</div>
+    </div>
+    <div class="ca-sum-card ca-sum-total">
+        <div class="ca-sum-icon"><i class="fas fa-bell"></i></div>
+        <div class="ca-sum-val">{{ alerts|length }}</div>
+        <div class="ca-sum-lbl">Total Active</div>
+    </div>
+</div>
+
+<!-- ── ALERTS GRID ── -->
+<div class="ca-alerts-grid">
+    {% for alert in alerts %}
+    {% set sev = alert.severity | lower %}
+    <div class="ca-alert-card ca-ac-{{ alert.color }} reveal-on-scroll"
+         style="animation-delay: {{ loop.index0 * 0.07 }}s">
+
+        <!-- Severity Glow -->
+        <div class="ca-ac-glow"></div>
+
+        <!-- Card Top -->
+        <div class="ca-ac-top">
+            <div class="ca-ac-icon-wrap ca-aci-{{ alert.color }}">
+                <span class="ca-ac-emoji">{{ alert.icon }}</span>
+            </div>
+            <div class="ca-ac-meta">
+                <div class="ca-ac-type">{{ alert.type }}</div>
+                <div class="ca-ac-time">
+                    <i class="fas fa-clock me-1"></i>
+                    {{ alert.timestamp.strftime('%d %b %Y · %H:%M') if alert.timestamp and alert.timestamp is not string else alert.timestamp }}
+                </div>
+            </div>
+            <div class="ca-sev-badge ca-sev-{{ sev }}">
+                {% if sev == 'critical' %}<i class="fas fa-radiation-alt me-1"></i>
+                {% elif sev == 'high' %}<i class="fas fa-exclamation-triangle me-1"></i>
+                {% else %}<i class="fas fa-exclamation-circle me-1"></i>{% endif %}
+                {{ alert.severity }}
+            </div>
+        </div>
+
+        <!-- Message -->
+        <div class="ca-ac-message">{{ alert.message }}</div>
+
+        <!-- ML Confirmed -->
+        {% if alert.ml_confirmed %}
+        <div class="ca-ml-tag">
+            <i class="fas fa-robot me-1"></i>ML Confirmed — High Risk
+        </div>
+        {% endif %}
+
+        <!-- Actions -->
+        {% if alert.actions %}
+        <div class="ca-ac-actions">
+            <div class="ca-ac-actions-label"><i class="fas fa-shield-alt me-1"></i>Recommended Actions</div>
+            {% for action in alert.actions %}
+            <div class="ca-ac-action-item" style="animation-delay: {{ loop.index0 * 0.06 }}s">
+                <div class="ca-ac-check"><i class="fas fa-check"></i></div>
+                <span>{{ action }}</span>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+    </div>
+    {% endfor %}
+</div>
+
+{% else %}
+
+<!-- ── EMPTY / ALL CLEAR ── -->
+<div class="ca-clear reveal-on-scroll">
+    <div class="ca-clear-rings">
+        <span></span><span></span><span></span>
+    </div>
+    <div class="ca-clear-icon">
+        <i class="fas fa-check-circle"></i>
+    </div>
+    <h4 class="ca-clear-title">All Systems Clear</h4>
+    <p class="ca-clear-text">No active climate alerts at this time. All monitored parameters are within safe thresholds.</p>
+    <div class="ca-clear-params">
+        <div class="ca-cp-item"><i class="fas fa-thermometer-half"></i><span>Temperature</span><div class="ca-cp-ok">Normal</div></div>
+        <div class="ca-cp-item"><i class="fas fa-tint"></i><span>Humidity</span><div class="ca-cp-ok">Normal</div></div>
+        <div class="ca-cp-item"><i class="fas fa-cloud-rain"></i><span>Rainfall</span><div class="ca-cp-ok">Normal</div></div>
+        <div class="ca-cp-item"><i class="fas fa-wind"></i><span>Wind Speed</span><div class="ca-cp-ok">Normal</div></div>
+        <div class="ca-cp-item"><i class="fas fa-smog"></i><span>CO₂ Level</span><div class="ca-cp-ok">Normal</div></div>
+    </div>
+</div>
+
+{% endif %}
+
+        </div><!-- end admin-tab-content -->
+    </main>
+</div><!-- end admin-shell -->
+<div class="admin-overlay" id="adminOverlay" onclick="toggleMobileSidebar()"></div>
+{% endblock %}

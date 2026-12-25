@@ -1,0 +1,280 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard - EarthScape{% endblock %}
+{% block content %}
+{% set page_title = 'Dashboard' %}
+{% include 'sidebar_user.html' %}
+
+<!-- ── WELCOME HEADER ── -->
+<div class="db-welcome reveal-on-scroll">
+    <div class="db-welcome-left">
+        <div class="db-eyebrow"><span class="db-dot"></span>Climate Command Center</div>
+        <h2 class="db-title">Welcome back, {{ session.name }} 👋</h2>
+        <p class="db-subtitle">{{ session.role|capitalize }} Intelligence Dashboard &mdash; Real-time climate insights at your fingertips</p>
+    </div>
+    <div class="db-welcome-right">
+        <div class="db-live-badge">
+            <span class="db-live-pulse"></span>
+            <span>LIVE</span>
+        </div>
+        <div class="db-date" id="dbDateTime"></div>
+    </div>
+</div>
+
+<!-- ── ALERTS ── -->
+{% if alerts %}
+<div class="db-alert-banner reveal-on-scroll">
+    <div class="db-alert-icon"><i class="fas fa-exclamation-triangle"></i></div>
+    <div class="db-alert-text">
+        <strong>{{ alerts|length }} Active Climate Alert(s):</strong>
+        {% for a in alerts[:3] %} {{ a.icon }} {{ a.type }}{% if not loop.last %},{% endif %}{% endfor %}
+    </div>
+    <a href="{{ url_for('alerts') }}" class="db-alert-btn">View All <i class="fas fa-arrow-right ms-1"></i></a>
+    <button class="db-alert-close" onclick="this.closest('.db-alert-banner').remove()"><i class="fas fa-times"></i></button>
+</div>
+{% endif %}
+
+<!-- ── STAT CARDS ── -->
+<div class="db-stats-grid reveal-on-scroll">
+    <div class="db-stat-card db-stat-green">
+        <div class="db-stat-glow"></div>
+        <div class="db-stat-icon"><i class="fas fa-users"></i></div>
+        <div class="db-stat-body">
+            <div class="db-stat-value">{{ stats.total_users }}</div>
+            <div class="db-stat-label">Total Users</div>
+        </div>
+        <div class="db-stat-trend"><i class="fas fa-arrow-up"></i> Active</div>
+    </div>
+    <div class="db-stat-card db-stat-blue">
+        <div class="db-stat-glow"></div>
+        <div class="db-stat-icon"><i class="fas fa-brain"></i></div>
+        <div class="db-stat-body">
+            <div class="db-stat-value">{{ stats.total_predictions }}</div>
+            <div class="db-stat-label">Predictions Run</div>
+        </div>
+        <div class="db-stat-trend"><i class="fas fa-bolt"></i> AI Powered</div>
+    </div>
+    <div class="db-stat-card db-stat-orange">
+        <div class="db-stat-glow"></div>
+        <div class="db-stat-icon"><i class="fas fa-bell"></i></div>
+        <div class="db-stat-body">
+            <div class="db-stat-value">{{ stats.total_alerts }}</div>
+            <div class="db-stat-label">Active Alerts</div>
+        </div>
+        <div class="db-stat-trend"><i class="fas fa-exclamation"></i> Monitor</div>
+    </div>
+    <div class="db-stat-card db-stat-purple">
+        <div class="db-stat-glow"></div>
+        <div class="db-stat-icon"><i class="fas fa-database"></i></div>
+        <div class="db-stat-body">
+            <div class="db-stat-value">{{ stats.datasets }}</div>
+            <div class="db-stat-label">Datasets</div>
+        </div>
+        <div class="db-stat-trend"><i class="fas fa-layer-group"></i> Loaded</div>
+    </div>
+</div>
+
+<!-- ── MAIN GRID: SNAPSHOT + CHART ── -->
+<div class="db-main-grid reveal-on-scroll">
+
+    <!-- Climate Snapshot -->
+    <div class="db-glass-card">
+        <div class="db-card-header">
+            <div class="db-card-header-icon db-icon-green"><i class="fas fa-thermometer-half"></i></div>
+            <div>
+                <div class="db-card-title">Climate Snapshot</div>
+                <div class="db-card-sub">Live environmental readings</div>
+            </div>
+        </div>
+        <div class="db-snapshot-list">
+            <div class="db-snap-row">
+                <div class="db-snap-label"><span class="db-snap-emoji">🌡️</span> Temperature</div>
+                <div class="db-snap-value text-danger fw-bold">31°C</div>
+                <div class="db-snap-bar"><div class="db-snap-fill" style="width:78%;background:linear-gradient(90deg,#ff6b6b,#ff4757)"></div></div>
+            </div>
+            <div class="db-snap-row">
+                <div class="db-snap-label"><span class="db-snap-emoji">💧</span> Humidity</div>
+                <div class="db-snap-value text-primary fw-bold">68%</div>
+                <div class="db-snap-bar"><div class="db-snap-fill" style="width:68%;background:linear-gradient(90deg,#4facfe,#00f2fe)"></div></div>
+            </div>
+            <div class="db-snap-row">
+                <div class="db-snap-label"><span class="db-snap-emoji">🌧️</span> Rainfall</div>
+                <div class="db-snap-value text-info fw-bold">12 mm</div>
+                <div class="db-snap-bar"><div class="db-snap-fill" style="width:30%;background:linear-gradient(90deg,#43e97b,#38f9d7)"></div></div>
+            </div>
+            <div class="db-snap-row">
+                <div class="db-snap-label"><span class="db-snap-emoji">💨</span> Wind Speed</div>
+                <div class="db-snap-value fw-bold">17 km/h</div>
+                <div class="db-snap-bar"><div class="db-snap-fill" style="width:42%;background:linear-gradient(90deg,#a8edea,#fed6e3)"></div></div>
+            </div>
+            <div class="db-snap-row">
+                <div class="db-snap-label"><span class="db-snap-emoji">🌫️</span> CO₂</div>
+                <div class="db-snap-value text-warning fw-bold">428 ppm</div>
+                <div class="db-snap-bar"><div class="db-snap-fill" style="width:85%;background:linear-gradient(90deg,#f7971e,#ffd200)"></div></div>
+            </div>
+            <div class="db-snap-risk">
+                <span>⚠️ Climate Risk Level</span>
+                <span class="db-risk-pill db-risk-medium">MEDIUM</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Temperature Chart -->
+    <div class="db-glass-card db-chart-card">
+        <div class="db-card-header">
+            <div class="db-card-header-icon db-icon-blue"><i class="fas fa-chart-area"></i></div>
+            <div>
+                <div class="db-card-title">Temperature Trend</div>
+                <div class="db-card-sub">2016 – 2025 annual average</div>
+            </div>
+            <div class="db-chart-badge ms-auto">+3.3°C rise</div>
+        </div>
+        <div class="db-chart-wrap">
+            <canvas id="tempChart"></canvas>
+        </div>
+    </div>
+</div>
+
+<!-- ── QUICK ACTIONS ── -->
+<div class="db-section-label reveal-on-scroll">
+    <i class="fas fa-rocket me-2"></i>Quick Actions
+</div>
+<div class="db-actions-grid reveal-on-scroll">
+    {% set actions = [
+        ('prediction',        'fas fa-brain',        'Climate Risk',       'db-act-green'),
+        ('linear_regression', 'fas fa-chart-line',   'Temp Forecast',      'db-act-blue'),
+        ('upload',            'fas fa-upload',        'Upload Data',        'db-act-teal'),
+        ('climate_map',       'fas fa-map',           'Risk Map',           'db-act-orange'),
+        ('whatif',            'fas fa-flask',         'What-If Sim',        'db-act-red'),
+        ('anomaly_detection', 'fas fa-search',        'Anomaly Detect',     'db-act-purple'),
+        ('model_comparison',  'fas fa-chart-bar',     'Model Compare',      'db-act-dark'),
+        ('reports',           'fas fa-file-pdf',      'Reports',            'db-act-green'),
+    ] %}
+    {% for route, icon, label, cls in actions %}
+    <a href="{{ url_for(route) }}" class="db-action-tile {{ cls }}">
+        <div class="db-action-icon"><i class="{{ icon }}"></i></div>
+        <span>{{ label }}</span>
+        <i class="fas fa-arrow-right db-action-arrow"></i>
+    </a>
+    {% endfor %}
+</div>
+
+<!-- ── BOTTOM GRID: AI MODELS + RISK MAP ── -->
+<div class="db-bottom-grid reveal-on-scroll">
+
+    <!-- AI Model Performance -->
+    <div class="db-glass-card">
+        <div class="db-card-header">
+            <div class="db-card-header-icon db-icon-purple"><i class="fas fa-robot"></i></div>
+            <div>
+                <div class="db-card-title">AI Model Performance</div>
+                <div class="db-card-sub">Accuracy benchmarks</div>
+            </div>
+        </div>
+        {% set models = [
+            ('ANN',           95.1, '#6c63ff', '#a78bfa'),
+            ('Random Forest', 94.2, '#0d6f46', '#34d399'),
+            ('Decision Tree', 89.5, '#0ea5e9', '#7dd3fc'),
+            ('KNN',           86.7, '#f59e0b', '#fcd34d'),
+            ('Naive Bayes',   82.3, '#ec4899', '#f9a8d4'),
+        ] %}
+        {% for name, acc, c1, c2 in models %}
+        <div class="db-model-row">
+            <div class="db-model-name">{{ name }}</div>
+            <div class="db-model-bar-wrap">
+                <div class="db-model-bar" style="width:{{ acc }}%;background:linear-gradient(90deg,{{ c1 }},{{ c2 }})"></div>
+            </div>
+            <div class="db-model-pct" style="color:{{ c1 }}">{{ acc }}%</div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Climate Risk by Location -->
+    <div class="db-glass-card">
+        <div class="db-card-header">
+            <div class="db-card-header-icon db-icon-orange"><i class="fas fa-map-marker-alt"></i></div>
+            <div>
+                <div class="db-card-title">Climate Risk by Location</div>
+                <div class="db-card-sub">Pakistan regional overview</div>
+            </div>
+        </div>
+        {% set locations = [
+            ('Karachi',    'High',   'db-risk-high',   '🔴', '85'),
+            ('Lahore',     'Medium', 'db-risk-medium', '🟡', '58'),
+            ('Islamabad',  'Low',    'db-risk-low',    '🟢', '28'),
+            ('Quetta',     'Low',    'db-risk-low',    '🟢', '22'),
+            ('Peshawar',   'Medium', 'db-risk-medium', '🟡', '52'),
+        ] %}
+        {% for city, risk, cls, emoji, pct in locations %}
+        <div class="db-location-row">
+            <div class="db-location-left">
+                <span class="db-location-emoji">{{ emoji }}</span>
+                <div>
+                    <div class="db-location-city">{{ city }}</div>
+                    <div class="db-location-bar-wrap">
+                        <div class="db-location-bar {% if risk == 'High' %}db-bar-red{% elif risk == 'Medium' %}db-bar-yellow{% else %}db-bar-green{% endif %}" style="width:{{ pct }}%"></div>
+                    </div>
+                </div>
+            </div>
+            <span class="db-risk-pill {{ cls }}">{{ risk }}</span>
+        </div>
+        {% endfor %}
+        <a href="{{ url_for('climate_map') }}" class="db-view-map-btn">
+            <i class="fas fa-map-marked-alt me-2"></i>View Full Risk Map
+        </a>
+    </div>
+</div>
+
+        </div><!-- end admin-tab-content -->
+    </main>
+</div><!-- end admin-shell -->
+<div class="admin-overlay" id="adminOverlay" onclick="toggleMobileSidebar()"></div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// DateTime
+function updateTime() {
+    const el = document.getElementById('dbDateTime');
+    if (el) el.textContent = new Date().toLocaleString('en-PK', { weekday:'short', year:'numeric', month:'short', day:'numeric', hour:'2-digit', minute:'2-digit' });
+}
+updateTime(); setInterval(updateTime, 60000);
+
+// Chart
+const ctx = document.getElementById('tempChart').getContext('2d');
+const grad = ctx.createLinearGradient(0, 0, 0, 220);
+grad.addColorStop(0, 'rgba(13,111,70,0.28)');
+grad.addColorStop(1, 'rgba(13,111,70,0.01)');
+new Chart(ctx, {
+    type: 'line',
+    data: {
+        labels: ['2016','2017','2018','2019','2020','2021','2022','2023','2024','2025'],
+        datasets: [{
+            label: 'Avg Temp (°C)',
+            data: [28.1, 28.4, 28.7, 29.1, 29.5, 29.8, 30.2, 30.6, 31.0, 31.4],
+            borderColor: '#0d6f46',
+            backgroundColor: grad,
+            borderWidth: 3, tension: 0.42, fill: true,
+            pointRadius: 5, pointBackgroundColor: '#fff',
+            pointBorderColor: '#0d6f46', pointBorderWidth: 2.5,
+            pointHoverRadius: 7
+        }]
+    },
+    options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: {
+            legend: { display: false },
+            tooltip: {
+                backgroundColor: 'rgba(6,35,24,0.92)',
+                titleColor: '#a7f3d0', bodyColor: '#fff',
+                padding: 12, cornerRadius: 12,
+                callbacks: { label: ctx => ` ${ctx.parsed.y}°C` }
+            }
+        },
+        scales: {
+            y: { beginAtZero: false, grid: { color: 'rgba(17,24,39,0.05)' }, ticks: { color: '#6b7280', font: { size: 11 } } },
+            x: { grid: { display: false }, ticks: { color: '#6b7280', font: { size: 11 } } }
+        }
+    }
+});
+</script>
+{% endblock %}

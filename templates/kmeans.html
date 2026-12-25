@@ -1,0 +1,662 @@
+{% extends 'base.html' %}
+{% block title %}Climate Clusters - EarthScape{% endblock %}
+
+{% block content %}
+{% set page_title = 'Climate Clustering' %}
+{% include 'sidebar_user.html' %}
+
+<style>
+/* ── KMEANS PAGE ── */
+.km-shell {
+    max-width: 1380px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 4rem;
+}
+
+/* Hero header */
+.km-hero {
+    position: relative;
+    border-radius: 28px;
+    overflow: hidden;
+    padding: 2.8rem 2.4rem;
+    margin-bottom: 2rem;
+    background: linear-gradient(135deg, #062f22 0%, #0b4d35 50%, #0d6f46 100%);
+    box-shadow: 0 24px 60px rgba(6,35,24,0.22);
+    animation: kmHeroIn 0.7s cubic-bezier(0.22,1,0.36,1) both;
+}
+.km-hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+}
+.km-hero-orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(60px);
+    pointer-events: none;
+}
+.km-hero-orb-1 { width: 300px; height: 300px; background: rgba(105,211,155,0.18); top: -80px; right: -60px; }
+.km-hero-orb-2 { width: 200px; height: 200px; background: rgba(14,165,164,0.14); bottom: -60px; left: 20%; }
+.km-hero-content { position: relative; z-index: 1; }
+.km-hero-eyebrow {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.18);
+    border-radius: 999px; padding: 0.45rem 1rem;
+    font-size: 0.72rem; font-weight: 800; letter-spacing: 0.1em;
+    text-transform: uppercase; color: #a8f0c6; margin-bottom: 1rem;
+}
+.km-hero-title {
+    font-size: clamp(1.8rem, 3vw, 2.6rem);
+    font-weight: 900; letter-spacing: -0.05em;
+    color: #fff; margin: 0 0 0.5rem;
+}
+.km-hero-sub { color: rgba(255,255,255,0.65); font-size: 0.95rem; margin: 0; }
+.km-hero-stats {
+    display: flex; gap: 1.5rem; margin-top: 1.8rem; flex-wrap: wrap;
+}
+.km-hero-stat {
+    background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 16px; padding: 0.8rem 1.2rem; text-align: center; min-width: 90px;
+    backdrop-filter: blur(8px);
+    transition: background 0.2s, transform 0.2s;
+}
+.km-hero-stat:hover { background: rgba(255,255,255,0.14); transform: translateY(-2px); }
+.km-hero-stat-val { font-size: 1.4rem; font-weight: 800; color: #69d39b; line-height: 1; }
+.km-hero-stat-lbl { font-size: 0.68rem; color: rgba(255,255,255,0.55); text-transform: uppercase; letter-spacing: 0.08em; margin-top: 0.25rem; }
+
+/* Cluster cards grid */
+.km-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.4rem;
+    margin-bottom: 1.8rem;
+}
+
+.km-card {
+    position: relative;
+    background: rgba(255,255,255,0.88);
+    border: 1px solid rgba(16,24,39,0.05);
+    border-radius: 26px;
+    overflow: hidden;
+    box-shadow: 0 16px 40px rgba(15,47,35,0.07);
+    transition: transform 0.35s cubic-bezier(0.22,1,0.36,1),
+                box-shadow 0.35s cubic-bezier(0.22,1,0.36,1);
+    opacity: 0;
+    transform: translateY(30px);
+    animation: kmCardIn 0.6s cubic-bezier(0.22,1,0.36,1) forwards;
+}
+.km-card:nth-child(1) { animation-delay: 0.1s; }
+.km-card:nth-child(2) { animation-delay: 0.2s; }
+.km-card:nth-child(3) { animation-delay: 0.3s; }
+.km-card:nth-child(4) { animation-delay: 0.4s; }
+
+.km-card:hover {
+    transform: translateY(-8px) scale(1.01);
+    box-shadow: 0 32px 64px rgba(15,47,35,0.13);
+}
+
+/* Accent bar on top */
+.km-card-accent {
+    height: 4px;
+    width: 100%;
+    border-radius: 0;
+}
+
+.km-card-body { padding: 1.6rem; }
+
+/* Icon + title row */
+.km-card-head {
+    display: flex; align-items: center; gap: 1rem; margin-bottom: 1.4rem;
+}
+.km-icon-wrap {
+    width: 52px; height: 52px; border-radius: 18px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.3rem; flex-shrink: 0;
+    box-shadow: 0 10px 24px rgba(0,0,0,0.1);
+    transition: transform 0.3s ease;
+}
+.km-card:hover .km-icon-wrap { transform: rotate(-6deg) scale(1.1); }
+.km-card-title { font-size: 1.1rem; font-weight: 800; color: var(--dark); margin: 0 0 0.2rem; }
+.km-card-label {
+    display: inline-block; font-size: 0.7rem; font-weight: 700;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    padding: 0.25rem 0.7rem; border-radius: 999px; color: #fff;
+}
+
+/* Count badge */
+.km-count-badge {
+    margin-left: auto; text-align: right; flex-shrink: 0;
+}
+.km-count-val { font-size: 1.6rem; font-weight: 800; color: var(--dark); line-height: 1; }
+.km-count-lbl { font-size: 0.68rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+
+/* Progress bar */
+.km-progress-wrap { margin-bottom: 1.2rem; }
+.km-progress-label {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 0.4rem;
+}
+.km-progress-label span { font-size: 0.74rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.km-progress-label strong { font-size: 0.78rem; color: var(--dark); }
+.km-progress-track {
+    height: 8px; border-radius: 999px;
+    background: rgba(17,24,39,0.07); overflow: hidden;
+}
+.km-progress-fill {
+    height: 100%; border-radius: 999px;
+    transition: width 1.2s cubic-bezier(0.22,1,0.36,1);
+    width: 0;
+}
+.km-card.animated .km-progress-fill { width: var(--fill-w); }
+
+/* Location tags */
+.km-tags { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.km-tag {
+    display: inline-flex; align-items: center; gap: 0.4rem;
+    padding: 0.35rem 0.75rem; border-radius: 10px;
+    font-size: 0.76rem; font-weight: 600;
+    background: rgba(17,24,39,0.04);
+    border: 1px solid rgba(17,24,39,0.07);
+    color: var(--dark);
+    transition: all 0.2s ease;
+    cursor: default;
+}
+.km-tag:hover {
+    background: rgba(17,24,39,0.08);
+    transform: translateY(-1px);
+}
+.km-tag i { font-size: 0.65rem; }
+
+/* Chart panel */
+.km-chart-panel {
+    background: rgba(255,255,255,0.88);
+    border: 1px solid rgba(16,24,39,0.05);
+    border-radius: 26px;
+    box-shadow: 0 16px 40px rgba(15,47,35,0.07);
+    overflow: hidden;
+    opacity: 0;
+    animation: kmCardIn 0.6s cubic-bezier(0.22,1,0.36,1) 0.5s forwards;
+}
+.km-chart-header {
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem;
+    padding: 1.4rem 1.8rem;
+    border-bottom: 1px solid rgba(16,24,39,0.05);
+    background: linear-gradient(135deg, rgba(13,111,70,0.04), rgba(105,211,155,0.06));
+}
+.km-chart-title {
+    display: flex; align-items: center; gap: 0.6rem;
+    font-size: 1rem; font-weight: 800; color: var(--dark);
+}
+.km-chart-title i { color: var(--green-primary); font-size: 1.1rem; }
+.km-chart-subtitle { font-size: 0.78rem; color: var(--muted); margin-top: 0.15rem; }
+.km-chart-tabs {
+    display: flex; gap: 0.3rem;
+    background: rgba(17,24,39,0.06); border-radius: 12px; padding: 0.3rem;
+}
+.km-tab-btn {
+    display: inline-flex; align-items: center; gap: 0.4rem;
+    padding: 0.4rem 1rem; border-radius: 9px; border: none;
+    font-size: 0.75rem; font-weight: 700; cursor: pointer;
+    background: transparent; color: var(--muted);
+    transition: all 0.22s cubic-bezier(0.22,1,0.36,1);
+}
+.km-tab-btn i { font-size: 0.7rem; }
+.km-tab-btn.active {
+    background: #fff; color: var(--green-primary);
+    box-shadow: 0 4px 12px rgba(17,24,39,0.1);
+    transform: translateY(-1px);
+}
+.km-tab-btn:not(.active):hover { background: rgba(255,255,255,0.6); color: var(--dark); }
+
+/* Chart layout: canvas left + legend right */
+.km-chart-body {
+    display: grid;
+    grid-template-columns: 1fr 260px;
+    gap: 0;
+    min-height: 340px;
+}
+.km-canvas-wrap {
+    padding: 1.8rem 1.2rem 1.8rem 1.8rem;
+    position: relative;
+}
+.km-canvas-wrap canvas { display: block; }
+
+/* Custom legend panel */
+.km-legend-panel {
+    border-left: 1px solid rgba(16,24,39,0.05);
+    padding: 1.8rem 1.4rem;
+    display: flex; flex-direction: column; gap: 0.8rem;
+    background: linear-gradient(180deg, rgba(248,252,250,0.9), rgba(240,248,244,0.8));
+}
+.km-legend-title {
+    font-size: 0.68rem; font-weight: 800; text-transform: uppercase;
+    letter-spacing: 0.1em; color: var(--muted); margin-bottom: 0.4rem;
+}
+.km-legend-item {
+    display: flex; align-items: center; gap: 0.75rem;
+    padding: 0.7rem 0.9rem; border-radius: 14px;
+    border: 1px solid rgba(16,24,39,0.05);
+    background: rgba(255,255,255,0.7);
+    cursor: pointer;
+    transition: all 0.22s ease;
+}
+.km-legend-item:hover {
+    background: #fff;
+    box-shadow: 0 6px 18px rgba(15,47,35,0.08);
+    transform: translateX(3px);
+}
+.km-legend-dot {
+    width: 12px; height: 12px; border-radius: 4px; flex-shrink: 0;
+}
+.km-legend-info { flex: 1; min-width: 0; }
+.km-legend-name { font-size: 0.78rem; font-weight: 700; color: var(--dark); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.km-legend-count { font-size: 0.68rem; color: var(--muted); margin-top: 0.1rem; }
+.km-legend-pct {
+    font-size: 0.8rem; font-weight: 800;
+    padding: 0.2rem 0.5rem; border-radius: 7px;
+    background: rgba(17,24,39,0.05); color: var(--dark);
+    flex-shrink: 0;
+}
+
+/* Bottom stats strip */
+.km-chart-footer {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    border-top: 1px solid rgba(16,24,39,0.05);
+}
+.km-footer-stat {
+    padding: 1rem 1.2rem; text-align: center;
+    border-right: 1px solid rgba(16,24,39,0.05);
+    transition: background 0.2s;
+}
+.km-footer-stat:last-child { border-right: none; }
+.km-footer-stat:hover { background: rgba(13,111,70,0.03); }
+.km-footer-val { font-size: 1.2rem; font-weight: 800; color: var(--dark); line-height: 1; }
+.km-footer-lbl { font-size: 0.65rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.07em; margin-top: 0.25rem; }
+
+@media (max-width: 900px) {
+    .km-chart-body { grid-template-columns: 1fr; }
+    .km-legend-panel { border-left: none; border-top: 1px solid rgba(16,24,39,0.05); flex-direction: row; flex-wrap: wrap; }
+    .km-legend-item { flex: 1 1 calc(50% - 0.4rem); }
+    .km-chart-footer { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* Summary row */
+.km-summary-row {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem;
+    margin-bottom: 1.8rem;
+    opacity: 0;
+    animation: kmCardIn 0.6s cubic-bezier(0.22,1,0.36,1) 0.15s forwards;
+}
+.km-summary-card {
+    background: rgba(255,255,255,0.88);
+    border: 1px solid rgba(16,24,39,0.05);
+    border-radius: 20px;
+    padding: 1.2rem 1rem;
+    text-align: center;
+    box-shadow: 0 10px 24px rgba(15,47,35,0.06);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+.km-summary-card:hover { transform: translateY(-4px); box-shadow: 0 18px 36px rgba(15,47,35,0.1); }
+.km-summary-icon {
+    width: 44px; height: 44px; border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.1rem; margin: 0 auto 0.7rem;
+}
+.km-summary-val { font-size: 1.5rem; font-weight: 800; color: var(--dark); line-height: 1; }
+.km-summary-lbl { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.07em; margin-top: 0.3rem; }
+
+/* Animations */
+@keyframes kmHeroIn {
+    from { opacity: 0; transform: translateY(-16px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes kmCardIn {
+    from { opacity: 0; transform: translateY(30px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 768px) {
+    .km-grid { grid-template-columns: 1fr; }
+    .km-summary-row { grid-template-columns: repeat(2, 1fr); }
+    .km-hero { padding: 1.8rem 1.4rem; }
+    .km-hero-stats { gap: 0.8rem; }
+}
+</style>
+
+<div class="km-shell">
+
+    <!-- Hero Header -->
+    <div class="km-hero">
+        <div class="km-hero-orb km-hero-orb-1"></div>
+        <div class="km-hero-orb km-hero-orb-2"></div>
+        <div class="km-hero-content">
+            <div class="km-hero-eyebrow">
+                <i class="fas fa-circle-nodes"></i> K-Means Algorithm
+            </div>
+            <h1 class="km-hero-title">Climate Region Clustering</h1>
+            <p class="km-hero-sub">Unsupervised machine learning grouping regions by climate similarity patterns</p>
+            <div class="km-hero-stats">
+                <div class="km-hero-stat">
+                    <div class="km-hero-stat-val">4</div>
+                    <div class="km-hero-stat-lbl">Clusters</div>
+                </div>
+                <div class="km-hero-stat">
+                    <div class="km-hero-stat-val">{{ clusters.values() | sum(attribute='count') | default(8240) }}</div>
+                    <div class="km-hero-stat-lbl">Locations</div>
+                </div>
+                <div class="km-hero-stat">
+                    <div class="km-hero-stat-val">K=4</div>
+                    <div class="km-hero-stat-lbl">Centroids</div>
+                </div>
+                <div class="km-hero-stat">
+                    <div class="km-hero-stat-val">6</div>
+                    <div class="km-hero-stat-lbl">Features</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Summary Row -->
+    {% set summary_items = [
+        ('fas fa-fire-flame-curved', '#FF6B35', 'bg-danger bg-opacity-10 text-danger', 'Hot & Dry', 'Cluster 1'),
+        ('fas fa-cloud-showers-heavy', '#4ECDC4', 'bg-info bg-opacity-10 text-info', 'Wet & Humid', 'Cluster 2'),
+        ('fas fa-snowflake', '#74B9FF', 'bg-primary bg-opacity-10 text-primary', 'Cold & Snowy', 'Cluster 3'),
+        ('fas fa-sun', '#55EFC4', 'bg-success bg-opacity-10 text-success', 'Moderate', 'Cluster 4'),
+    ] %}
+    <div class="km-summary-row">
+        {% for icon, color, cls, label, name in summary_items %}
+        <div class="km-summary-card">
+            <div class="km-summary-icon {{ cls }}">
+                <i class="{{ icon }}"></i>
+            </div>
+            <div class="km-summary-val" style="color:{{ color }}">{{ name }}</div>
+            <div class="km-summary-lbl">{{ label }}</div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Cluster Cards -->
+    {% set cluster_icons = {
+        'Cluster 1': ('fas fa-fire-flame-curved', '#FF6B35', 'rgba(255,107,53,0.12)'),
+        'Cluster 2': ('fas fa-cloud-showers-heavy', '#4ECDC4', 'rgba(78,205,196,0.12)'),
+        'Cluster 3': ('fas fa-snowflake', '#74B9FF', 'rgba(116,185,255,0.12)'),
+        'Cluster 4': ('fas fa-sun', '#55EFC4', 'rgba(85,239,196,0.12)'),
+    } %}
+    {% set total_count = clusters.values() | sum(attribute='count') %}
+
+    <div class="km-grid">
+        {% for cluster_name, cluster in clusters.items() %}
+        {% set icon, color, icon_bg = cluster_icons.get(cluster_name, ('fas fa-layer-group', '#888', 'rgba(136,136,136,0.12)')) %}
+        {% set pct = ((cluster.count / total_count) * 100) | round(1) %}
+        <div class="km-card" data-fill="{{ pct }}">
+            <div class="km-card-accent" style="background: linear-gradient(90deg, {{ color }}, {{ color }}88);"></div>
+            <div class="km-card-body">
+                <div class="km-card-head">
+                    <div class="km-icon-wrap" style="background: {{ icon_bg }}; color: {{ color }};">
+                        <i class="{{ icon }}"></i>
+                    </div>
+                    <div>
+                        <div class="km-card-title">{{ cluster_name }}</div>
+                        <span class="km-card-label" style="background: {{ color }};">{{ cluster.label }}</span>
+                    </div>
+                    <div class="km-count-badge">
+                        <div class="km-count-val">{{ cluster.count }}</div>
+                        <div class="km-count-lbl">locations</div>
+                    </div>
+                </div>
+
+                <!-- Progress bar -->
+                <div class="km-progress-wrap">
+                    <div class="km-progress-label">
+                        <span><i class="fas fa-chart-simple me-1"></i>Share of total</span>
+                        <strong>{{ pct }}%</strong>
+                    </div>
+                    <div class="km-progress-track">
+                        <div class="km-progress-fill" style="background: linear-gradient(90deg, {{ color }}, {{ color }}aa); --fill-w: {{ pct }}%;"></div>
+                    </div>
+                </div>
+
+                <!-- Location tags -->
+                <div class="km-tags">
+                    {% for loc in cluster.locations %}
+                    <span class="km-tag">
+                        <i class="fas fa-location-dot" style="color: {{ color }};"></i>
+                        {{ loc }}
+                    </span>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Chart Panel -->
+    <div class="km-chart-panel">
+        <div class="km-chart-header">
+            <div>
+                <div class="km-chart-title">
+                    <i class="fas fa-chart-column"></i>
+                    Cluster Distribution Analysis
+                </div>
+                <div class="km-chart-subtitle">Location count per climate cluster — K=4 centroids</div>
+            </div>
+            <div class="km-chart-tabs">
+                <button class="km-tab-btn active" onclick="switchChart('bar', this)">
+                    <i class="fas fa-chart-column"></i> Bar
+                </button>
+                <button class="km-tab-btn" onclick="switchChart('doughnut', this)">
+                    <i class="fas fa-circle-half-stroke"></i> Donut
+                </button>
+                <button class="km-tab-btn" onclick="switchChart('polarArea', this)">
+                    <i class="fas fa-chart-pie"></i> Polar
+                </button>
+            </div>
+        </div>
+
+        <div class="km-chart-body">
+            <div class="km-canvas-wrap">
+                <canvas id="clusterChart"></canvas>
+            </div>
+            <div class="km-legend-panel">
+                <div class="km-legend-title"><i class="fas fa-layer-group me-1"></i>Clusters</div>
+                {% set total_c = clusters.values() | sum(attribute='count') %}
+                {% set leg_colors = ['#FF6B35','#4ECDC4','#74B9FF','#55EFC4'] %}
+                {% for cluster_name, cluster in clusters.items() %}
+                {% set cidx = loop.index0 %}
+                {% set cpct = ((cluster.count / total_c) * 100) | round(1) %}
+                <div class="km-legend-item" onclick="highlightBar({{ loop.index0 }})">
+                    <div class="km-legend-dot" style="background: {{ leg_colors[cidx] }};"></div>
+                    <div class="km-legend-info">
+                        <div class="km-legend-name">{{ cluster.label }}</div>
+                        <div class="km-legend-count">{{ cluster.count }} locations</div>
+                    </div>
+                    <div class="km-legend-pct" style="color: {{ leg_colors[cidx] }};">{{ cpct }}%</div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="km-chart-footer">
+            <div class="km-footer-stat">
+                <div class="km-footer-val">{{ total_count }}</div>
+                <div class="km-footer-lbl">Total Locations</div>
+            </div>
+            <div class="km-footer-stat">
+                <div class="km-footer-val">4</div>
+                <div class="km-footer-lbl">Clusters (K)</div>
+            </div>
+            <div class="km-footer-stat">
+                <div class="km-footer-val">{{ (total_count / 4) | round(0) | int }}</div>
+                <div class="km-footer-lbl">Avg per Cluster</div>
+            </div>
+            <div class="km-footer-stat">
+                <div class="km-footer-val">6</div>
+                <div class="km-footer-lbl">Input Features</div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+        </div><!-- end admin-tab-content -->
+    </main>
+</div><!-- end admin-shell -->
+<div class="admin-overlay" id="adminOverlay" onclick="toggleMobileSidebar()"></div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const clusterLabels = [{% for k, v in clusters.items() %}'{{ v.label }}'{% if not loop.last %},{% endif %}{% endfor %}];
+const clusterCounts = [{% for k, v in clusters.items() %}{{ v.count }}{% if not loop.last %},{% endif %}{% endfor %}];
+const clusterColors = ['#FF6B35','#4ECDC4','#74B9FF','#55EFC4'];
+const clusterColorsDark = ['#c94e1a','#2aaba9','#3d8fe0','#1fc99a'];
+
+let currentChart = null;
+let currentType = 'bar';
+
+// Create gradient fills for bar chart
+function makeGradients(ctx, colors) {
+    return colors.map(color => {
+        const g = ctx.createLinearGradient(0, 0, 0, 320);
+        g.addColorStop(0, color);
+        g.addColorStop(1, color + '44');
+        return g;
+    });
+}
+
+function buildChartConfig(type, ctx) {
+    const isBar = type === 'bar';
+    const grads = isBar ? makeGradients(ctx, clusterColors) : clusterColors;
+
+    const baseDataset = {
+        label: 'Locations',
+        data: clusterCounts,
+        backgroundColor: grads,
+        borderColor: clusterColors,
+        borderWidth: isBar ? 0 : 2.5,
+        hoverBackgroundColor: clusterColorsDark,
+        hoverBorderWidth: 0,
+    };
+
+    if (isBar) {
+        baseDataset.borderRadius = 14;
+        baseDataset.borderSkipped = false;
+        baseDataset.barPercentage = 0.55;
+    }
+
+    return {
+        type,
+        data: { labels: clusterLabels, datasets: [baseDataset] },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: {
+                duration: 900,
+                easing: 'easeOutQuart',
+                delay: (ctx) => isBar ? ctx.dataIndex * 80 : 0,
+            },
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    backgroundColor: 'rgba(6,24,18,0.94)',
+                    titleColor: '#69d39b',
+                    bodyColor: 'rgba(255,255,255,0.85)',
+                    padding: { x: 16, y: 12 },
+                    cornerRadius: 14,
+                    displayColors: true,
+                    boxWidth: 10, boxHeight: 10,
+                    callbacks: {
+                        title: items => items[0].label,
+                        label: ctx => `  ${ctx.parsed.y ?? ctx.parsed} locations`,
+                        afterLabel: ctx => {
+                            const total = clusterCounts.reduce((a,b) => a+b, 0);
+                            const pct = ((ctx.parsed.y ?? ctx.parsed) / total * 100).toFixed(1);
+                            return `  ${pct}% of total`;
+                        }
+                    }
+                }
+            },
+            scales: isBar ? {
+                y: {
+                    beginAtZero: true,
+                    grid: {
+                        color: 'rgba(17,24,39,0.05)',
+                        drawBorder: false,
+                    },
+                    border: { display: false },
+                    ticks: {
+                        font: { size: 11, family: 'Inter, sans-serif' },
+                        color: '#8a9ab0',
+                        padding: 8,
+                    }
+                },
+                x: {
+                    grid: { display: false },
+                    border: { display: false },
+                    ticks: {
+                        font: { size: 12, weight: '700', family: 'Inter, sans-serif' },
+                        color: '#374151',
+                        padding: 8,
+                    }
+                }
+            } : {}
+        }
+    };
+}
+
+function initChart(type) {
+    const canvas = document.getElementById('clusterChart');
+    // Set canvas height based on type
+    canvas.parentElement.style.minHeight = (type === 'bar') ? '320px' : '340px';
+    const ctx = canvas.getContext('2d');
+    if (currentChart) currentChart.destroy();
+    currentChart = new Chart(ctx, buildChartConfig(type, ctx));
+    currentType = type;
+}
+
+function switchChart(type, btn) {
+    document.querySelectorAll('.km-tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    initChart(type);
+}
+
+function highlightBar(index) {
+    if (!currentChart || currentType !== 'bar') return;
+    const meta = currentChart.getDatasetMeta(0);
+    // Toggle highlight
+    meta.data.forEach((bar, i) => {
+        bar.options = bar.options || {};
+        if (i === index) {
+            currentChart.data.datasets[0].backgroundColor[i] = clusterColorsDark[i];
+        } else {
+            const ctx = document.getElementById('clusterChart').getContext('2d');
+            const g = ctx.createLinearGradient(0, 0, 0, 320);
+            g.addColorStop(0, clusterColors[i]);
+            g.addColorStop(1, clusterColors[i] + '44');
+            currentChart.data.datasets[0].backgroundColor[i] = g;
+        }
+    });
+    currentChart.update('none');
+}
+
+// Init
+initChart('bar');
+
+// Progress bar scroll animation
+const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+        if (entry.isIntersecting) {
+            entry.target.classList.add('animated');
+            observer.unobserve(entry.target);
+        }
+    });
+}, { threshold: 0.2 });
+document.querySelectorAll('.km-card').forEach(card => observer.observe(card));
+
+function toggleMobileSidebar() {
+    document.querySelector('.admin-shell').classList.toggle('sidebar-open');
+    document.getElementById('adminOverlay').classList.toggle('active');
+}
+</script>
+{% endblock %}

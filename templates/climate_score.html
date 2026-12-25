@@ -1,0 +1,245 @@
+{% extends 'base.html' %}
+{% block title %}Climate Score - EarthScape{% endblock %}
+{% block content %}
+{% set page_title = 'Climate Score' %}
+{% include 'sidebar_user.html' %}
+
+<!-- ── PAGE HEADER ── -->
+<div class="cs-header reveal-on-scroll">
+    <div class="cs-header-bg"></div>
+    <div class="cs-header-particles">
+        <span></span><span></span><span></span><span></span><span></span><span></span>
+    </div>
+    <div class="cs-header-left">
+        <div class="cs-eyebrow"><span class="cs-dot"></span>Climate Health Index</div>
+        <h2 class="cs-title"><i class="fas fa-star me-2"></i>Climate Score Calculator</h2>
+        <p class="cs-subtitle">Calculate a 0–100 climate health score for any location using AI-weighted parameters</p>
+    </div>
+    <div class="cs-header-badges">
+        <div class="cs-badge cs-badge-green"><i class="fas fa-calculator me-1"></i>AI Weighted</div>
+        <div class="cs-badge cs-badge-teal"><i class="fas fa-map-marker-alt me-1"></i>Any Location</div>
+        <div class="cs-badge cs-badge-amber"><i class="fas fa-star me-1"></i>0–100 Score</div>
+    </div>
+</div>
+
+<!-- ── MAIN LAYOUT ── -->
+<div class="cs-layout">
+
+    <!-- ── LEFT: INPUT FORM ── -->
+    <div class="cs-form-panel reveal-on-scroll">
+        <div class="cs-panel-header">
+            <div class="cs-panel-icon">
+                <i class="fas fa-map-marker-alt"></i>
+            </div>
+            <div>
+                <div class="cs-panel-title">Location Parameters</div>
+                <div class="cs-panel-sub">Enter climate data for your location</div>
+            </div>
+        </div>
+
+        <form method="POST" id="csForm">
+
+            <!-- Location Field -->
+            <div class="cs-location-field">
+                <div class="cs-field-label">
+                    <i class="fas fa-map-marker-alt"></i>Location Name
+                </div>
+                <div class="cs-location-input-wrap">
+                    <i class="fas fa-search cs-loc-icon"></i>
+                    <input type="text" name="location" class="cs-location-input"
+                           placeholder="e.g. Karachi, Lahore, Islamabad…" required>
+                </div>
+            </div>
+
+            <!-- Climate Fields -->
+            <div class="cs-fields-grid">
+                {% for name, label, unit, ph, icon, cls in [
+                    ('temperature', 'Temperature',    '°C',  '31', 'fas fa-thermometer-half',    'cs-f-red'),
+                    ('humidity',    'Humidity',       '%',   '68', 'fas fa-tint',                'cs-f-blue'),
+                    ('rainfall',    'Rainfall',       'mm',  '42', 'fas fa-cloud-rain',          'cs-f-teal'),
+                    ('co2',         'CO₂ Level',      'ppm', '428','fas fa-smog',                'cs-f-orange'),
+                    ('air_quality', 'Air Quality',    'AQI', '65', 'fas fa-wind',                'cs-f-purple'),
+                ] %}
+                <div class="cs-field {{ cls }}">
+                    <div class="cs-field-label">
+                        <i class="{{ icon }}"></i>{{ label }}
+                        <span class="cs-field-unit">{{ unit }}</span>
+                    </div>
+                    <input type="number" step="0.1" name="{{ name }}"
+                           class="cs-input" placeholder="{{ ph }}" required>
+                </div>
+                {% endfor %}
+            </div>
+
+            <button type="submit" class="cs-submit-btn" id="csSubmit">
+                <span class="cs-submit-inner">
+                    <i class="fas fa-calculator"></i>
+                    <span>Calculate Climate Score</span>
+                </span>
+                <div class="cs-submit-shine"></div>
+            </button>
+        </form>
+
+        <!-- Score Scale Info -->
+        <div class="cs-scale-card">
+            <div class="cs-scale-label"><i class="fas fa-info-circle me-1"></i>Score Scale</div>
+            <div class="cs-scale-items">
+                <div class="cs-scale-item cs-scale-good">
+                    <div class="cs-scale-dot"></div>
+                    <span>70–100</span>
+                    <strong>Excellent</strong>
+                </div>
+                <div class="cs-scale-item cs-scale-moderate">
+                    <div class="cs-scale-dot"></div>
+                    <span>45–69</span>
+                    <strong>Moderate</strong>
+                </div>
+                <div class="cs-scale-item cs-scale-poor">
+                    <div class="cs-scale-dot"></div>
+                    <span>0–44</span>
+                    <strong>Poor</strong>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── RIGHT: RESULTS ── -->
+    <div class="cs-result-panel reveal-on-scroll">
+        {% if result %}
+
+        <!-- Score Hero -->
+        {% set grade = 'good' if result.overall >= 70 else ('moderate' if result.overall >= 45 else 'poor') %}
+        <div class="cs-score-hero cs-hero-{{ grade }}">
+            <div class="cs-score-hero-glow"></div>
+            <div class="cs-score-hero-content">
+                <div class="cs-score-location">
+                    <i class="fas fa-map-marker-alt me-1"></i>{{ result.location }}
+                </div>
+                <!-- Circular Score -->
+                <div class="cs-score-ring-wrap">
+                    <svg class="cs-score-svg" viewBox="0 0 120 120">
+                        <circle class="cs-ring-bg"   cx="60" cy="60" r="50" />
+                        <circle class="cs-ring-fill cs-ring-{{ grade }}" cx="60" cy="60" r="50"
+                                stroke-dasharray="314"
+                                stroke-dashoffset="{{ 314 - (314 * result.overall / 100) }}"
+                                id="csRingFill" />
+                    </svg>
+                    <div class="cs-score-center">
+                        <div class="cs-score-num" id="csScoreNum" data-target="{{ result.overall }}">0</div>
+                        <div class="cs-score-denom">/100</div>
+                    </div>
+                </div>
+                <div class="cs-status-badge cs-status-{{ grade }}">
+                    {% if grade == 'good' %}<i class="fas fa-check-circle me-1"></i>
+                    {% elif grade == 'moderate' %}<i class="fas fa-exclamation-circle me-1"></i>
+                    {% else %}<i class="fas fa-times-circle me-1"></i>{% endif %}
+                    {{ result.status }}
+                </div>
+            </div>
+        </div>
+
+        <!-- Score Breakdown -->
+        <div class="cs-breakdown-card">
+            <div class="cs-breakdown-header">
+                <div class="cs-breakdown-icon"><i class="fas fa-chart-bar"></i></div>
+                <div>
+                    <div class="cs-breakdown-title">Score Breakdown</div>
+                    <div class="cs-breakdown-sub">Parameter-wise climate health analysis</div>
+                </div>
+            </div>
+            <div class="cs-breakdown-list">
+                {% set param_icons = {
+                    'Temperature': 'fas fa-thermometer-half',
+                    'Humidity':    'fas fa-tint',
+                    'Rainfall':    'fas fa-cloud-rain',
+                    'CO2':         'fas fa-smog',
+                    'Air Quality': 'fas fa-wind'
+                } %}
+                {% for param, score in result.scores.items() %}
+                {% set pg = 'good' if score >= 70 else ('moderate' if score >= 45 else 'poor') %}
+                <div class="cs-bd-row" style="animation-delay: {{ loop.index0 * 0.08 }}s">
+                    <div class="cs-bd-icon cs-bdi-{{ pg }}">
+                        <i class="{{ param_icons.get(param, 'fas fa-chart-line') }}"></i>
+                    </div>
+                    <div class="cs-bd-info">
+                        <div class="cs-bd-name">{{ param }}</div>
+                        <div class="cs-bd-bar-wrap">
+                            <div class="cs-bd-bar cs-bar-{{ pg }}" style="width:{{ score }}%"></div>
+                        </div>
+                    </div>
+                    <div class="cs-bd-score cs-bds-{{ pg }}">{{ score|round(1) }}</div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        {% else %}
+
+        <!-- Empty State -->
+        <div class="cs-empty">
+            <div class="cs-empty-rings">
+                <span></span><span></span><span></span>
+            </div>
+            <div class="cs-empty-icon">
+                <i class="fas fa-star"></i>
+            </div>
+            <h5 class="cs-empty-title">Ready to Score</h5>
+            <p class="cs-empty-text">Enter your location and climate parameters on the left to get a comprehensive 0–100 climate health score.</p>
+            <div class="cs-empty-scale">
+                <div class="cs-es-item cs-es-good"><span>70–100</span><strong>Excellent</strong></div>
+                <div class="cs-es-item cs-es-moderate"><span>45–69</span><strong>Moderate</strong></div>
+                <div class="cs-es-item cs-es-poor"><span>0–44</span><strong>Poor</strong></div>
+            </div>
+        </div>
+
+        {% endif %}
+    </div>
+</div>
+
+        </div><!-- end admin-tab-content -->
+    </main>
+</div><!-- end admin-shell -->
+<div class="admin-overlay" id="adminOverlay" onclick="toggleMobileSidebar()"></div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Submit loading state
+document.getElementById('csForm')?.addEventListener('submit', function() {
+    const btn = document.getElementById('csSubmit');
+    btn.innerHTML = '<span class="cs-submit-inner"><i class="fas fa-spinner fa-spin"></i><span>Calculating...</span></span>';
+    btn.disabled = true;
+});
+
+// Animate score number count-up
+const numEl = document.getElementById('csScoreNum');
+if (numEl) {
+    const target = parseInt(numEl.dataset.target);
+    let current = 0;
+    const step = Math.ceil(target / 60);
+    const timer = setInterval(() => {
+        current = Math.min(current + step, target);
+        numEl.textContent = current;
+        if (current >= target) clearInterval(timer);
+    }, 18);
+}
+
+// Animate SVG ring
+const ring = document.getElementById('csRingFill');
+if (ring) {
+    const finalOffset = parseFloat(ring.getAttribute('stroke-dashoffset'));
+    ring.style.strokeDashoffset = '314';
+    setTimeout(() => {
+        ring.style.transition = 'stroke-dashoffset 1.2s cubic-bezier(0.34,1.56,0.64,1)';
+        ring.style.strokeDashoffset = finalOffset;
+    }, 200);
+}
+
+// Animate breakdown bars
+document.querySelectorAll('.cs-bd-bar').forEach(el => {
+    const w = el.style.width;
+    el.style.width = '0';
+    setTimeout(() => { el.style.width = w; }, 400);
+});
+</script>
+{% endblock %}

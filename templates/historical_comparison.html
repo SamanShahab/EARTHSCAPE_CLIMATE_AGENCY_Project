@@ -1,0 +1,253 @@
+{% extends 'base.html' %}
+{% block title %}Historical Comparison - EarthScape{% endblock %}
+{% block content %}
+{% set page_title = 'Historical Comparison' %}
+{% if session.role == 'user' %}{% include 'sidebar_user.html' %}{% else %}{% include 'sidebar_analytics.html' %}{% endif %}
+
+<!-- ── PAGE HEADER ── -->
+<div class="hc-header reveal-on-scroll">
+    <div class="hc-header-bg"></div>
+    <div class="hc-header-particles">
+        <span></span><span></span><span></span><span></span><span></span><span></span>
+    </div>
+    <div class="hc-header-left">
+        <div class="hc-eyebrow"><span class="hc-dot"></span>Time Series Analysis</div>
+        <h2 class="hc-title"><i class="fas fa-history me-2"></i>Historical Climate Comparison</h2>
+        <p class="hc-subtitle">Compare climate parameters across two years — track trends, changes & anomalies over time</p>
+    </div>
+    <div class="hc-header-badges">
+        <div class="hc-badge hc-badge-green"><i class="fas fa-calendar-alt me-1"></i>Year vs Year</div>
+        <div class="hc-badge hc-badge-teal"><i class="fas fa-chart-line me-1"></i>Trend Analysis</div>
+        <div class="hc-badge hc-badge-amber"><i class="fas fa-exchange-alt me-1"></i>Delta Tracking</div>
+    </div>
+</div>
+
+<!-- ── MAIN LAYOUT ── -->
+<div class="hc-layout">
+
+    <!-- ── LEFT: FORM ── -->
+    <div class="hc-form-panel reveal-on-scroll">
+        <div class="hc-panel-header">
+            <div class="hc-panel-icon">
+                <i class="fas fa-calendar-alt"></i>
+            </div>
+            <div>
+                <div class="hc-panel-title">Select Comparison</div>
+                <div class="hc-panel-sub">Choose dataset and two years to compare</div>
+            </div>
+        </div>
+
+        <form method="POST" id="hcForm">
+
+            <!-- Dataset -->
+            <div class="hc-field">
+                <div class="hc-field-label"><i class="fas fa-database me-1"></i>Dataset</div>
+                <div class="hc-select-wrap">
+                    <i class="fas fa-chevron-down hc-select-arrow"></i>
+                    <select name="filename" class="hc-select">
+                        {% for ds in datasets %}
+                        <option value="{{ ds.filename }}">{{ ds.filename }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                {% if not datasets %}
+                <div class="hc-no-dataset">
+                    <i class="fas fa-exclamation-triangle me-1"></i>
+                    No datasets uploaded.
+                    <a href="{{ url_for('upload') }}" class="hc-upload-link">Upload one first</a>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Year Comparison -->
+            <div class="hc-years-row">
+                <div class="hc-year-card hc-year-1">
+                    <div class="hc-year-label"><i class="fas fa-calendar me-1"></i>Year 1</div>
+                    <input type="number" name="year1" class="hc-year-input"
+                           value="2020" min="2000" max="2030">
+                    <div class="hc-year-tag">Baseline</div>
+                </div>
+                <div class="hc-vs-divider">
+                    <div class="hc-vs-line"></div>
+                    <div class="hc-vs-badge">VS</div>
+                    <div class="hc-vs-line"></div>
+                </div>
+                <div class="hc-year-card hc-year-2">
+                    <div class="hc-year-label"><i class="fas fa-calendar me-1"></i>Year 2</div>
+                    <input type="number" name="year2" class="hc-year-input"
+                           value="2025" min="2000" max="2030">
+                    <div class="hc-year-tag">Compare</div>
+                </div>
+            </div>
+
+            <button type="submit" class="hc-submit-btn" id="hcSubmit">
+                <span class="hc-submit-inner">
+                    <i class="fas fa-exchange-alt"></i>
+                    <span>Compare Years</span>
+                </span>
+                <div class="hc-submit-shine"></div>
+            </button>
+        </form>
+
+        <!-- Info Card -->
+        <div class="hc-info-card">
+            <div class="hc-info-icon"><i class="fas fa-lightbulb"></i></div>
+            <div class="hc-info-text">
+                <div class="hc-info-title">How it works</div>
+                <div class="hc-info-sub">Select a dataset and two years. EarthScape will calculate the average of each climate parameter per year and show the delta change.</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── RIGHT: RESULTS ── -->
+    <div class="hc-result-panel reveal-on-scroll">
+        {% if result %}
+
+        <!-- Result Header -->
+        <div class="hc-result-header">
+            <div class="hc-result-header-icon"><i class="fas fa-chart-bar"></i></div>
+            <div>
+                <div class="hc-result-title">
+                    <span class="hc-yr1-tag">{{ result.year1 }}</span>
+                    <i class="fas fa-exchange-alt hc-exchange-icon"></i>
+                    <span class="hc-yr2-tag">{{ result.year2 }}</span>
+                    <span class="hc-result-label-text">Comparison</span>
+                </div>
+                <div class="hc-result-sub">{{ result.data1 | length }} parameters analyzed</div>
+            </div>
+        </div>
+
+        <!-- Delta Summary -->
+        {% set ns = namespace(inc=0, dec=0, neu=0) %}
+        {% for param in result.data1 %}
+            {% set change = result.data2.get(param, 0) - result.data1[param] %}
+            {% if change > 0 %}{% set ns.inc = ns.inc + 1 %}
+            {% elif change < 0 %}{% set ns.dec = ns.dec + 1 %}
+            {% else %}{% set ns.neu = ns.neu + 1 %}{% endif %}
+        {% endfor %}
+        <div class="hc-delta-summary">
+            <div class="hc-ds-chip hc-ds-inc">
+                <i class="fas fa-arrow-up"></i>
+                <span>{{ ns.inc }}</span>
+                <small>Increased</small>
+            </div>
+            <div class="hc-ds-chip hc-ds-dec">
+                <i class="fas fa-arrow-down"></i>
+                <span>{{ ns.dec }}</span>
+                <small>Decreased</small>
+            </div>
+            <div class="hc-ds-chip hc-ds-neu">
+                <i class="fas fa-minus"></i>
+                <span>{{ ns.neu }}</span>
+                <small>No Change</small>
+            </div>
+        </div>
+
+        <!-- Comparison Table -->
+        <div class="hc-table-wrap">
+            <div class="hc-table-head">
+                <div class="hc-th hc-th-param">Parameter</div>
+                <div class="hc-th hc-th-yr">{{ result.year1 }}</div>
+                <div class="hc-th hc-th-yr">{{ result.year2 }}</div>
+                <div class="hc-th hc-th-change">Change</div>
+                <div class="hc-th hc-th-trend">Trend</div>
+            </div>
+            <div class="hc-table-body">
+                {% set param_icons = {
+                    'temperature':    ('fas fa-thermometer-half', 'hc-pi-red'),
+                    'humidity':       ('fas fa-tint',             'hc-pi-blue'),
+                    'rainfall':       ('fas fa-cloud-rain',       'hc-pi-teal'),
+                    'co2':            ('fas fa-smog',             'hc-pi-orange'),
+                    'wind_speed':     ('fas fa-wind',             'hc-pi-sky'),
+                    'pressure':       ('fas fa-compress-arrows-alt','hc-pi-purple'),
+                    'soil_moisture':  ('fas fa-seedling',         'hc-pi-green'),
+                    'solar_radiation':('fas fa-sun',              'hc-pi-yellow'),
+                    'air_quality':    ('fas fa-lungs',            'hc-pi-pink'),
+                } %}
+                {% for param in result.data1 %}
+                {% set v1     = result.data1[param] %}
+                {% set v2     = result.data2.get(param, 0) %}
+                {% set change = v2 - v1 %}
+                {% set pct    = ((change / v1) * 100) | round(1) if v1 != 0 else 0 %}
+                {% set icon, icls = param_icons.get(param | lower, ('fas fa-chart-line', 'hc-pi-green')) %}
+                <div class="hc-tr" style="animation-delay: {{ loop.index0 * 0.06 }}s">
+                    <div class="hc-td hc-td-param">
+                        <div class="hc-param-icon {{ icls }}"><i class="{{ icon }}"></i></div>
+                        <span class="hc-param-name">{{ param }}</span>
+                    </div>
+                    <div class="hc-td hc-td-val">{{ v1 | round(2) }}</div>
+                    <div class="hc-td hc-td-val">{{ v2 | round(2) }}</div>
+                    <div class="hc-td hc-td-change">
+                        <span class="hc-change-badge {{ 'hc-cb-up' if change > 0 else ('hc-cb-down' if change < 0 else 'hc-cb-neu') }}">
+                            {% if change > 0 %}<i class="fas fa-arrow-up"></i>+{{ change | round(2) }}
+                            {% elif change < 0 %}<i class="fas fa-arrow-down"></i>{{ change | round(2) }}
+                            {% else %}<i class="fas fa-minus"></i>0{% endif %}
+                        </span>
+                    </div>
+                    <div class="hc-td hc-td-trend">
+                        <div class="hc-trend-bar-wrap">
+                            <div class="hc-trend-bar {{ 'hc-tb-up' if change > 0 else ('hc-tb-down' if change < 0 else 'hc-tb-neu') }}"
+                                 style="width: {{ [pct | abs, 100] | min }}%"></div>
+                        </div>
+                        <span class="hc-trend-pct {{ 'hc-tp-up' if change > 0 else ('hc-tp-down' if change < 0 else 'hc-tp-neu') }}">
+                            {{ '+' if pct > 0 else '' }}{{ pct }}%
+                        </span>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        {% else %}
+
+        <!-- Empty State -->
+        <div class="hc-empty">
+            <div class="hc-empty-rings">
+                <span></span><span></span><span></span>
+            </div>
+            <div class="hc-empty-icon">
+                <i class="fas fa-history"></i>
+            </div>
+            <h5 class="hc-empty-title">Ready to Compare</h5>
+            <p class="hc-empty-text">Select a dataset and two years on the left to generate a detailed historical climate comparison with trend analysis.</p>
+            <div class="hc-empty-chips">
+                <span><i class="fas fa-thermometer-half me-1"></i>Temperature</span>
+                <span><i class="fas fa-tint me-1"></i>Humidity</span>
+                <span><i class="fas fa-cloud-rain me-1"></i>Rainfall</span>
+                <span><i class="fas fa-smog me-1"></i>CO₂</span>
+                <span><i class="fas fa-wind me-1"></i>Wind</span>
+            </div>
+        </div>
+
+        {% endif %}
+    </div>
+</div>
+
+        </div><!-- end admin-tab-content -->
+    </main>
+</div><!-- end admin-shell -->
+<div class="admin-overlay" id="adminOverlay" onclick="toggleMobileSidebar()"></div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function toggleMobileSidebar() {
+    document.querySelector('.admin-shell').classList.toggle('sidebar-open');
+    document.getElementById('adminOverlay').classList.toggle('active');
+}
+
+// Submit loading state
+document.getElementById('hcForm')?.addEventListener('submit', function() {
+    const btn = document.getElementById('hcSubmit');
+    btn.innerHTML = '<span class="hc-submit-inner"><i class="fas fa-spinner fa-spin"></i><span>Comparing...</span></span>';
+    btn.disabled = true;
+});
+
+// Animate trend bars on load
+document.querySelectorAll('.hc-trend-bar').forEach(el => {
+    const w = el.style.width;
+    el.style.width = '0';
+    setTimeout(() => { el.style.width = w; }, 400);
+});
+</script>
+{% endblock %}

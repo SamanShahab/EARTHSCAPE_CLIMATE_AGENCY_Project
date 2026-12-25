@@ -1,0 +1,192 @@
+{% extends 'base.html' %}
+{% block title %}Similar Locations - EarthScape{% endblock %}
+{% block content %}
+{% set page_title = 'Similar Locations (KNN)' %}
+{% include 'sidebar_user.html' %}
+
+<div class="admin-tab-content">
+
+  <!-- ── HERO HEADER ── -->
+  <div class="knn-hero">
+    <div class="knn-hero-particles">
+      <span></span><span></span><span></span><span></span><span></span>
+    </div>
+    <div class="knn-hero-left">
+      <div class="knn-hero-pill">
+        <span class="knn-live-dot"></span>
+        KNN Algorithm &nbsp;·&nbsp; Climate Intelligence
+      </div>
+      <h1 class="knn-hero-title">Similar Climate<br><span class="knn-hero-accent">Locations</span></h1>
+      <p class="knn-hero-sub">Discover cities that share your climate fingerprint using K-Nearest Neighbours AI</p>
+    </div>
+    <div class="knn-hero-right">
+      <div class="knn-hero-stat-card">
+        <div class="knn-hsc-icon"><i class="fas fa-brain"></i></div>
+        <div>
+          <div class="knn-hsc-val">KNN</div>
+          <div class="knn-hsc-lbl">Algorithm</div>
+        </div>
+      </div>
+      <div class="knn-hero-stat-card">
+        <div class="knn-hsc-icon"><i class="fas fa-city"></i></div>
+        <div>
+          <div class="knn-hsc-val">5</div>
+          <div class="knn-hsc-lbl">Cities</div>
+        </div>
+      </div>
+      <div class="knn-hero-stat-card">
+        <div class="knn-hsc-icon"><i class="fas fa-dna"></i></div>
+        <div>
+          <div class="knn-hsc-val">3</div>
+          <div class="knn-hsc-lbl">Features</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── MAIN LAYOUT ── -->
+  <div class="knn-layout">
+
+    <!-- ── FORM PANEL ── -->
+    <div class="knn-glass-panel">
+      <div class="knn-panel-top">
+        <div class="knn-panel-icon-wrap">
+          <i class="fas fa-search-location"></i>
+        </div>
+        <div>
+          <div class="knn-panel-title">Select Location</div>
+          <div class="knn-panel-sub">Choose a city to find its climate twins</div>
+        </div>
+      </div>
+
+      <form method="POST">
+        <div class="knn-label-row"><i class="fas fa-map-pin"></i> Choose City</div>
+
+        <div class="knn-city-grid">
+          {% set cities = [
+            ('Karachi',   '🌊', 'Coastal'),
+            ('Lahore',    '🌿', 'Plains'),
+            ('Islamabad', '🏔️', 'Highland'),
+            ('Quetta',    '🏜️', 'Arid'),
+            ('Peshawar',  '🌾', 'Valley')
+          ] %}
+          {% for city, emoji, tag in cities %}
+          <label class="knn-city-card">
+            <input type="radio" name="location" value="{{ city }}"
+              {% if result and result.location == city %}checked
+              {% elif loop.first and not result %}checked{% endif %}>
+            <div class="knn-city-inner">
+              <div class="knn-city-glow"></div>
+              <span class="knn-city-emoji">{{ emoji }}</span>
+              <span class="knn-city-name">{{ city }}</span>
+              <span class="knn-city-tag">{{ tag }}</span>
+            </div>
+          </label>
+          {% endfor %}
+        </div>
+
+        <!-- Feature chips -->
+        <div class="knn-feature-chips">
+          <div class="knn-chip"><i class="fas fa-thermometer-half"></i> Temperature</div>
+          <div class="knn-chip"><i class="fas fa-tint"></i> Humidity</div>
+          <div class="knn-chip"><i class="fas fa-cloud-rain"></i> Rainfall</div>
+        </div>
+
+        <button type="submit" class="knn-btn">
+          <span class="knn-btn-shine"></span>
+          <span class="knn-btn-inner">
+            <i class="fas fa-satellite-dish"></i>
+            Analyse Climate DNA
+            <i class="fas fa-arrow-right knn-btn-arrow"></i>
+          </span>
+        </button>
+      </form>
+    </div>
+
+    <!-- ── RESULT PANEL ── -->
+    <div class="knn-glass-panel knn-result-panel">
+      {% if result %}
+
+      <div class="knn-panel-top">
+        <div class="knn-panel-icon-wrap">
+          <i class="fas fa-map-pin"></i>
+        </div>
+        <div>
+          <div class="knn-panel-title">Climate Twins of <span class="knn-accent-text">{{ result.location }}</span></div>
+          <div class="knn-panel-sub">Ranked by climate similarity score</div>
+        </div>
+        <div class="knn-result-badge-pill">
+          <i class="fas fa-check-circle"></i> Analysis Complete
+        </div>
+      </div>
+
+      <div class="knn-results-list">
+        {% set emojis = {'Karachi':'🌊','Lahore':'🌿','Islamabad':'🏔️','Quetta':'🏜️','Peshawar':'🌾'} %}
+        {% for city, similarity in result.similar %}
+        <div class="knn-result-card" style="animation-delay: {{ loop.index0 * 0.08 }}s">
+          <div class="knn-rc-left">
+            <div class="knn-rc-rank
+              {% if loop.index == 1 %}knn-rank-gold
+              {% elif loop.index == 2 %}knn-rank-silver
+              {% elif loop.index == 3 %}knn-rank-bronze
+              {% else %}knn-rank-default{% endif %}">
+              {{ loop.index }}
+            </div>
+            <div class="knn-rc-info">
+              <div class="knn-rc-city">{{ emojis.get(city, '🏙️') }} {{ city }}</div>
+              {% if similarity > 0 %}
+              <div class="knn-rc-bar-wrap">
+                <div class="knn-rc-bar
+                  {% if similarity >= 80 %}knn-bar-high
+                  {% elif similarity >= 50 %}knn-bar-med
+                  {% else %}knn-bar-low{% endif %}"
+                  style="width:{{ similarity }}%"></div>
+              </div>
+              {% endif %}
+            </div>
+          </div>
+          {% if similarity > 0 %}
+          <div class="knn-rc-right">
+            <div class="knn-rc-pct
+              {% if similarity >= 80 %}knn-pct-high
+              {% elif similarity >= 50 %}knn-pct-med
+              {% else %}knn-pct-low{% endif %}">
+              {{ similarity }}%
+            </div>
+            <div class="knn-rc-lbl">Match</div>
+          </div>
+          {% endif %}
+        </div>
+        {% endfor %}
+      </div>
+
+      {% else %}
+
+      <!-- ── EMPTY STATE ── -->
+      <div class="knn-empty">
+        <div class="knn-empty-rings">
+          <span></span><span></span><span></span>
+        </div>
+        <div class="knn-empty-icon">
+          <i class="fas fa-map-marked-alt"></i>
+        </div>
+        <h5 class="knn-empty-title">Discover Climate Twins</h5>
+        <p class="knn-empty-text">Select a city and let our KNN model find locations that share the same climate DNA — temperature, humidity & rainfall patterns.</p>
+        <div class="knn-empty-cities">
+          <span>🌊 Karachi</span>
+          <span>🌿 Lahore</span>
+          <span>🏔️ Islamabad</span>
+          <span>🏜️ Quetta</span>
+          <span>🌾 Peshawar</span>
+        </div>
+      </div>
+
+      {% endif %}
+    </div>
+
+  </div>
+</div>
+    </main>
+</div>
+<div class="admin-overlay" id="adminOverlay" onclick="toggleMobileSidebar()"></div>
+{% endblock %}

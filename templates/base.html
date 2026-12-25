@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}EarthScape Climate Agency{% endblock %}</title>
+    <meta name="description" content="EarthScape Climate Agency offers AI-powered climate intelligence, predictive modeling, risk analysis and environmental monitoring.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/premium-theme.css') }}" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/earthscape-redesign.css') }}" rel="stylesheet">
+</head>
+<body class="site-body">
+
+{% if not session.user %}
+<!-- EARTHSCAPE BOOT SEQUENCE -->
+<div id="es-loader">
+    <!-- Animated grid background -->
+    <div class="esl-grid"></div>
+    
+    <!-- Scanning line effect -->
+    <div class="esl-scan"></div>
+    
+    <!-- Film grain noise -->
+    <div class="esl-noise"></div>
+    
+    <!-- Climate data particles -->
+    <div class="esl-particles">
+        <span class="esl-particle" data-value="CO₂"></span>
+        <span class="esl-particle" data-value="TEMP"></span>
+        <span class="esl-particle" data-value="H₂O"></span>
+        <span class="esl-particle" data-value="O₃"></span>
+        <span class="esl-particle" data-value="NO₂"></span>
+        <span class="esl-particle" data-value="PM2.5"></span>
+        <span class="esl-particle" data-value="AQI"></span>
+        <span class="esl-particle" data-value="RH"></span>
+    </div>
+    
+    <!-- Main console -->
+    <div class="esl-console">
+        <!-- Top header -->
+        <div class="esl-console-top">
+            <span>ES / ORBITAL NETWORK</span>
+            <span>SECURE BOOT 07.24</span>
+        </div>
+        
+        <!-- Central orbit stage with futuristic Earth -->
+        <div class="esl-orbit-stage" aria-hidden="true">
+            <!-- Orbiting rings -->
+            <div class="esl-orbit esl-orbit-a"></div>
+            <div class="esl-orbit esl-orbit-b"></div>
+            <div class="esl-orbit esl-orbit-c"></div>
+            
+            <!-- Central globe -->
+            <div class="esl-planet">
+                <i class="fas fa-globe-americas"></i>
+            </div>
+            
+            <!-- Data nodes -->
+            <span class="esl-node esl-node-a"></span>
+            <span class="esl-node esl-node-b"></span>
+            
+            <!-- Scanning grid overlay -->
+            <div class="esl-globe-grid"></div>
+        </div>
+        
+        <!-- Branding section -->
+        <div class="esl-console-copy">
+            <div class="esl-kicker"><span></span>CLIMATE INTELLIGENCE AGENCY</div>
+            <div class="esl-wordmark">EarthScape</div>
+            <div class="esl-sub">Signal before impact.</div>
+        </div>
+        
+        <!-- Real-time telemetry data -->
+        <div class="esl-telemetry">
+            <span>LAT 30.3753 N</span>
+            <span>LON 69.3451 E</span>
+            <span>SYNC <b>LIVE</b></span>
+        </div>
+        
+        <!-- Progress indicator -->
+        <div class="esl-progress"><span></span></div>
+        
+        <!-- Status message -->
+        <div class="esl-status">Establishing planetary signal...</div>
+    </div>
+</div>
+{% endif %}
+
+{% if session.user %}
+<nav class="earthscape-nav">
+    <div class="nav-inner">
+
+        <!-- Left: Brand + Sidebar Toggle (admin only) + Nav Links -->
+        <div class="nav-left">
+            {% if session.role == 'admin' or session.role == 'analyst' or session.role == 'user' %}
+            <button class="sidebar-toggle-btn" id="sidebarToggle" title="Toggle Sidebar">
+                <span></span><span></span><span></span>
+            </button>
+            {% endif %}
+            <a class="nav-brand" href="{% if session.role == 'admin' %}{{ url_for('admin') }}{% elif session.role == 'analyst' %}{{ url_for('analytics') }}{% else %}{{ url_for('dashboard') }}{% endif %}">
+                <i class="fas fa-globe-americas"></i>
+                <span>EarthScape</span>
+            </a>
+
+            <div class="nav-links" id="navLinks">
+                {% if session.role == 'admin' %}
+                    <a class="nav-link-item" href="{{ url_for('admin') }}"><i class="fas fa-tachometer-alt"></i>Dashboard</a>
+                    <div class="nav-dropdown">
+                        <button class="nav-link-item nav-drop-btn"><i class="fas fa-users"></i>Management <i class="fas fa-chevron-down nav-chevron"></i></button>
+                        <div class="nav-drop-menu">
+                            <a href="{{ url_for('admin') }}#users"><i class="fas fa-user-cog"></i>User Management</a>
+                            <a href="{{ url_for('admin') }}#datasets"><i class="fas fa-database"></i>Datasets</a>
+                            <a href="{{ url_for('admin') }}#predictions"><i class="fas fa-brain"></i>Predictions</a>
+                            <a href="{{ url_for('admin') }}#alerts"><i class="fas fa-bell"></i>Alerts</a>
+                            <a href="{{ url_for('admin') }}#feedback"><i class="fas fa-comment-dots"></i>Feedback</a>
+                        </div>
+                    </div>
+                    <a class="nav-link-item" href="{{ url_for('analytics') }}"><i class="fas fa-chart-bar"></i>Analytics</a>
+
+                {% elif session.role == 'analyst' %}
+                    <a class="nav-link-item" href="{{ url_for('analytics') }}"><i class="fas fa-chart-bar"></i>Analytics</a>
+                    <div class="nav-dropdown">
+                        <button class="nav-link-item nav-drop-btn"><i class="fas fa-brain"></i>AI Models <i class="fas fa-chevron-down nav-chevron"></i></button>
+                        <div class="nav-drop-menu">
+                            <a href="{{ url_for('prediction') }}"><i class="fas fa-shield-alt"></i>Climate Risk</a>
+                            <a href="{{ url_for('linear_regression') }}"><i class="fas fa-chart-line"></i>Temperature Forecast</a>
+                            <a href="{{ url_for('ann') }}"><i class="fas fa-network-wired"></i>ANN Prediction</a>
+                            <a href="{{ url_for('cnn') }}"><i class="fas fa-satellite"></i>Satellite CNN</a>
+                            <div class="nav-drop-divider"></div>
+                            <a href="{{ url_for('model_comparison') }}"><i class="fas fa-chart-bar"></i>Model Comparison</a>
+                        </div>
+                    </div>
+                    <div class="nav-dropdown">
+                        <button class="nav-link-item nav-drop-btn"><i class="fas fa-database"></i>Data <i class="fas fa-chevron-down nav-chevron"></i></button>
+                        <div class="nav-drop-menu">
+                            <a href="{{ url_for('upload') }}"><i class="fas fa-upload"></i>Upload Dataset</a>
+                            <a href="{{ url_for('analysis') }}"><i class="fas fa-chart-area"></i>Climate Analysis</a>
+                            <a href="{{ url_for('anomaly_detection') }}"><i class="fas fa-search"></i>Anomaly Detection</a>
+                        </div>
+                    </div>
+                    <a class="nav-link-item" href="{{ url_for('reports') }}"><i class="fas fa-file-pdf"></i>Reports</a>
+
+                {% else %}
+                    <a class="nav-link-item" href="{{ url_for('dashboard') }}"><i class="fas fa-tachometer-alt"></i>Dashboard</a>
+                    <div class="nav-dropdown">
+                        <button class="nav-link-item nav-drop-btn"><i class="fas fa-brain"></i>AI Predictions <i class="fas fa-chevron-down nav-chevron"></i></button>
+                        <div class="nav-drop-menu">
+                            <a href="{{ url_for('prediction') }}"><i class="fas fa-shield-alt"></i>Climate Risk</a>
+                            <a href="{{ url_for('linear_regression') }}"><i class="fas fa-chart-line"></i>Temperature Forecast</a>
+                            <a href="{{ url_for('knn') }}"><i class="fas fa-map-pin"></i>Similar Locations</a>
+                            <a href="{{ url_for('naive_bayes') }}"><i class="fas fa-cloud-rain"></i>Event Prediction</a>
+                            <a href="{{ url_for('kmeans') }}"><i class="fas fa-object-group"></i>Climate Clusters</a>
+                            <a href="{{ url_for('ann') }}"><i class="fas fa-network-wired"></i>ANN Prediction</a>
+                            <a href="{{ url_for('cnn') }}"><i class="fas fa-satellite"></i>Satellite CNN</a>
+                        </div>
+                    </div>
+                    <div class="nav-dropdown">
+                        <button class="nav-link-item nav-drop-btn"><i class="fas fa-map"></i>Features <i class="fas fa-chevron-down nav-chevron"></i></button>
+                        <div class="nav-drop-menu">
+                            <a href="{{ url_for('climate_map') }}"><i class="fas fa-map-marked-alt"></i>Climate Risk Map</a>
+                            <a href="{{ url_for('alerts') }}"><i class="fas fa-bell"></i>Climate Alerts</a>
+                            <a href="{{ url_for('whatif') }}"><i class="fas fa-flask"></i>What-If Simulator</a>
+                            <a href="{{ url_for('climate_score') }}"><i class="fas fa-star"></i>Climate Score</a>
+                            <a href="{{ url_for('historical_comparison') }}"><i class="fas fa-history"></i>Historical Comparison</a>
+                            <a href="{{ url_for('reports') }}"><i class="fas fa-file-pdf"></i>Reports</a>
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Right: User info + mobile toggle -->
+        <div class="nav-right">
+            {% if session.role != 'admin' %}
+            <a class="nav-link-item nav-icon-btn" href="{{ url_for('feedback') }}" title="Feedback">
+                <i class="fas fa-comment-dots"></i>
+            </a>
+            {% endif %}
+            <div class="nav-dropdown">
+                <button class="nav-user-btn nav-drop-btn">
+                    <div class="nav-user-avatar">{{ session.name[0]|upper }}</div>
+                    <div class="nav-user-info">
+                        <span class="nav-user-name">{{ session.name }}</span>
+                        <span class="nav-user-role">{{ session.role|capitalize }}</span>
+                    </div>
+                    <i class="fas fa-chevron-down nav-chevron ms-1"></i>
+                </button>
+                <div class="nav-drop-menu nav-drop-menu-end">
+                    <div class="nav-drop-header">
+                        <div class="fw-bold">{{ session.name }}</div>
+                        <div class="text-muted small">{{ session.email }}</div>
+                        <span class="badge mt-1 bg-{{ 'danger' if session.role=='admin' else ('info' if session.role=='analyst' else 'secondary') }} rounded-pill">{{ session.role }}</span>
+                    </div>
+                    <div class="nav-drop-divider"></div>
+                    <div class="nav-drop-header text-uppercase" style="font-size:.58rem;letter-spacing:.12em;color:#5de0cf;">Session controls</div>
+                    <a href="{{ url_for('logout') }}" class="nav-drop-danger"><i class="fas fa-sign-out-alt"></i>Logout</a>
+                </div>
+            </div>
+            <button class="nav-mobile-toggle" id="mobileNavToggle"><i class="fas fa-bars"></i></button>
+        </div>
+
+    </div>
+</nav>
+{% endif %}
+
+<div class="{% if session.user %}main-content{% endif %}">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="container mt-3">
+                {% for cat, msg in messages %}
+                    <div class="alert alert-{{ cat }} alert-dismissible fade show">{{ msg }}<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+<script>
+// ── NAVBAR DROPDOWNS ──
+document.querySelectorAll('.nav-drop-btn').forEach(btn => {
+    btn.addEventListener('click', function(e) {
+        e.stopPropagation();
+        const dd = this.closest('.nav-dropdown');
+        const isOpen = dd.classList.contains('open');
+        document.querySelectorAll('.nav-dropdown.open').forEach(d => d.classList.remove('open'));
+        if (!isOpen) dd.classList.add('open');
+    });
+});
+document.addEventListener('click', () => document.querySelectorAll('.nav-dropdown.open').forEach(d => d.classList.remove('open')));
+
+// ── MOBILE NAV ──
+const mobileToggle = document.getElementById('mobileNavToggle');
+const navLinks = document.getElementById('navLinks');
+if (mobileToggle && navLinks) {
+    mobileToggle.addEventListener('click', e => { e.stopPropagation(); navLinks.classList.toggle('mobile-open'); });
+    document.addEventListener('click', () => navLinks.classList.remove('mobile-open'));
+    navLinks.addEventListener('click', e => e.stopPropagation());
+}
+
+// ── MOBILE SIDEBAR TOGGLE (all pages with admin-shell) ──
+function toggleMobileSidebar() {
+    const shell = document.querySelector('.admin-shell');
+    const overlay = document.getElementById('adminOverlay');
+    if (shell) shell.classList.toggle('sidebar-open');
+    if (overlay) overlay.classList.toggle('active');
+}
+
+// ── SIDEBAR TOGGLE (admin/analyst desktop collapse) ──
+const sidebarToggle = document.getElementById('sidebarToggle');
+const adminSidebar = document.querySelector('.admin-sidebar');
+const adminShell   = document.querySelector('.admin-shell');
+if (sidebarToggle && adminSidebar) {
+    const collapsed = localStorage.getItem('sidebarCollapsed') === 'true';
+    if (collapsed) { adminSidebar.classList.add('collapsed'); adminShell.classList.add('sidebar-collapsed'); sidebarToggle.classList.add('active'); }
+    sidebarToggle.addEventListener('click', () => {
+        const isCollapsed = adminSidebar.classList.toggle('collapsed');
+        adminShell.classList.toggle('sidebar-collapsed', isCollapsed);
+        sidebarToggle.classList.toggle('active', isCollapsed);
+        localStorage.setItem('sidebarCollapsed', isCollapsed);
+    });
+}
+</script>
+{% block scripts %}{% endblock %}
+
+{% if not session.user %}
+<script>
+(function(){
+    const loader  = document.getElementById('es-loader');
+    const status  = loader && loader.querySelector('.esl-status');
+    const bar     = loader && loader.querySelector('.esl-bar');
+    if (!loader) return;
+
+    const steps = ['Establishing planetary signal...','Calibrating climate models...','Synchronizing field data...','Signal acquired.'];
+    let i = 0;
+    const tick = setInterval(() => {
+        i++;
+        if (status && steps[i]) status.textContent = steps[i];
+        if (i >= steps.length - 1) clearInterval(tick);
+    }, 600);
+
+    window.addEventListener('load', () => {
+        setTimeout(() => {
+            loader.classList.add('esl-hide');
+            setTimeout(() => loader.style.display = 'none', 520);
+        }, 1250);
+    });
+})();
+</script>
+{% endif %}
+</body>
+</html>

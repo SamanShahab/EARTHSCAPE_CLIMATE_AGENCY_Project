@@ -1,0 +1,255 @@
+{% extends 'base.html' %}
+{% block title %}Satellite CNN Analysis - EarthScape{% endblock %}
+{% block content %}
+{% set page_title = 'Satellite CNN Analysis' %}
+{% include 'sidebar_user.html' %}
+
+<!-- ── PAGE HEADER ── -->
+<div class="cnn-header reveal-on-scroll">
+    <div class="cnn-header-bg"></div>
+    <div class="cnn-header-particles">
+        <span></span><span></span><span></span><span></span><span></span><span></span>
+    </div>
+    <div class="cnn-header-left">
+        <div class="cnn-eyebrow"><span class="cnn-dot"></span>Deep Learning Vision</div>
+        <h2 class="cnn-title"><i class="fas fa-satellite me-2"></i>Satellite CNN Analysis</h2>
+        <p class="cnn-subtitle">Convolutional Neural Network — Land classification & deforestation detection from satellite imagery</p>
+    </div>
+    <div class="cnn-header-badges">
+        <div class="cnn-badge cnn-badge-green"><i class="fas fa-satellite me-1"></i>CNN Model</div>
+        <div class="cnn-badge cnn-badge-teal"><i class="fas fa-layer-group me-1"></i>Deep Vision</div>
+        <div class="cnn-badge cnn-badge-amber"><i class="fas fa-tree me-1"></i>Land Analysis</div>
+    </div>
+</div>
+
+<!-- ── MAIN LAYOUT ── -->
+<div class="cnn-layout">
+
+    <!-- ── LEFT: UPLOAD FORM ── -->
+    <div class="cnn-form-panel reveal-on-scroll">
+        <div class="cnn-panel-header">
+            <div class="cnn-panel-icon">
+                <i class="fas fa-upload"></i>
+            </div>
+            <div>
+                <div class="cnn-panel-title">Upload Satellite Image</div>
+                <div class="cnn-panel-sub">JPG or PNG aerial/satellite imagery</div>
+            </div>
+        </div>
+
+        <form method="POST" enctype="multipart/form-data" id="cnnForm">
+
+            <!-- Drop Zone -->
+            <div class="cnn-dropzone" id="cnnDropzone">
+                <div class="cnn-dropzone-bg"></div>
+                <div class="cnn-dropzone-content" id="cnnDropContent">
+                    <div class="cnn-drop-icon"><i class="fas fa-satellite"></i></div>
+                    <div class="cnn-drop-title">Drop satellite image here</div>
+                    <div class="cnn-drop-sub">or click to browse files</div>
+                    <div class="cnn-drop-formats">
+                        <span>JPG</span><span>PNG</span><span>JPEG</span>
+                    </div>
+                </div>
+                <input type="file" name="satellite_image" id="cnnFileInput"
+                       class="cnn-file-input" accept="image/*" required>
+            </div>
+
+            <!-- Preview -->
+            <div class="cnn-preview-wrap" id="cnnPreviewWrap" style="display:none;">
+                <img id="cnnPreviewImg" class="cnn-preview-img" src="" alt="Preview">
+                <div class="cnn-preview-info" id="cnnPreviewInfo"></div>
+                <button type="button" class="cnn-preview-remove" id="cnnRemoveBtn">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+
+            <button type="submit" class="cnn-submit-btn" id="cnnSubmit">
+                <span class="cnn-submit-inner">
+                    <i class="fas fa-satellite"></i>
+                    <span>Analyze with CNN</span>
+                </span>
+                <div class="cnn-submit-shine"></div>
+            </button>
+        </form>
+
+        <!-- CNN Detects -->
+        <div class="cnn-detects-card">
+            <div class="cnn-detects-label"><i class="fas fa-eye me-1"></i>CNN Can Detect</div>
+            <div class="cnn-detects-grid">
+                <div class="cnn-detect-item cnn-d-forest">
+                    <span class="cnn-detect-dot"></span>🌲 Forest Coverage
+                </div>
+                <div class="cnn-detect-item cnn-d-water">
+                    <span class="cnn-detect-dot"></span>💧 Water Bodies
+                </div>
+                <div class="cnn-detect-item cnn-d-urban">
+                    <span class="cnn-detect-dot"></span>🏙️ Urban Expansion
+                </div>
+                <div class="cnn-detect-item cnn-d-agri">
+                    <span class="cnn-detect-dot"></span>🌾 Agricultural Land
+                </div>
+                <div class="cnn-detect-item cnn-d-deforest">
+                    <span class="cnn-detect-dot"></span>⚠️ Deforestation Risk
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── RIGHT: RESULTS ── -->
+    <div class="cnn-result-panel reveal-on-scroll">
+        {% if result %}
+
+        <!-- Summary Cards -->
+        <div class="cnn-summary-row">
+            <div class="cnn-summary-card cnn-sc-dominant">
+                <div class="cnn-sc-icon"><i class="fas fa-map-marked-alt"></i></div>
+                <div>
+                    <div class="cnn-sc-val">{{ result.dominant }}</div>
+                    <div class="cnn-sc-lbl">Dominant Land Type</div>
+                </div>
+            </div>
+            <div class="cnn-summary-card cnn-sc-risk-{{ result.deforestation_risk|lower }}">
+                <div class="cnn-sc-icon">
+                    {% if result.deforestation_risk == 'High' %}<i class="fas fa-exclamation-triangle"></i>
+                    {% elif result.deforestation_risk == 'Medium' %}<i class="fas fa-exclamation-circle"></i>
+                    {% else %}<i class="fas fa-check-circle"></i>{% endif %}
+                </div>
+                <div>
+                    <div class="cnn-sc-val">{{ result.deforestation_risk }}</div>
+                    <div class="cnn-sc-lbl">Deforestation Risk</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Land Classification -->
+        <div class="cnn-class-card">
+            <div class="cnn-class-header">
+                <div class="cnn-class-icon"><i class="fas fa-chart-pie"></i></div>
+                <div>
+                    <div class="cnn-class-title">Land Classification Results</div>
+                    <div class="cnn-class-sub">CNN pixel-level analysis</div>
+                </div>
+            </div>
+            <div class="cnn-class-list">
+                {% set land_icons = {
+                    'Forest':       ('cnn-land-forest',  '🌲'),
+                    'Water':        ('cnn-land-water',   '💧'),
+                    'Urban Area':   ('cnn-land-urban',   '🏙️'),
+                    'Agriculture':  ('cnn-land-agri',    '🌾'),
+                    'Barren Land':  ('cnn-land-barren',  '🏜️')
+                } %}
+                {% for land_type, percentage in result.classification.items() %}
+                {% set cls, emoji = land_icons.get(land_type, ('cnn-land-default', '🗺️')) %}
+                <div class="cnn-land-row" style="animation-delay: {{ loop.index0 * 0.08 }}s">
+                    <div class="cnn-land-label">
+                        <span class="cnn-land-emoji">{{ emoji }}</span>
+                        <span class="cnn-land-name">{{ land_type }}</span>
+                    </div>
+                    <div class="cnn-land-bar-wrap">
+                        <div class="cnn-land-bar {{ cls }}" style="width:{{ percentage }}%"></div>
+                    </div>
+                    <div class="cnn-land-pct {{ cls }}-pct">{{ percentage }}%</div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        {% else %}
+
+        <!-- Empty State -->
+        <div class="cnn-empty">
+            <div class="cnn-empty-rings">
+                <span></span><span></span><span></span>
+            </div>
+            <div class="cnn-empty-icon">
+                <i class="fas fa-satellite"></i>
+            </div>
+            <h5 class="cnn-empty-title">Awaiting Satellite Image</h5>
+            <p class="cnn-empty-text">Upload a satellite or aerial image on the left and CNN will classify land types and detect deforestation risk.</p>
+            <div class="cnn-empty-tags">
+                <span>🌲 Forest</span>
+                <span>💧 Water</span>
+                <span>🏙️ Urban</span>
+                <span>🌾 Agriculture</span>
+                <span>🏜️ Barren</span>
+            </div>
+        </div>
+
+        {% endif %}
+    </div>
+</div>
+
+        </div><!-- end admin-tab-content -->
+    </main>
+</div><!-- end admin-shell -->
+<div class="admin-overlay" id="adminOverlay" onclick="toggleMobileSidebar()"></div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const dropzone   = document.getElementById('cnnDropzone');
+const fileInput  = document.getElementById('cnnFileInput');
+const previewWrap= document.getElementById('cnnPreviewWrap');
+const previewImg = document.getElementById('cnnPreviewImg');
+const previewInfo= document.getElementById('cnnPreviewInfo');
+const dropContent= document.getElementById('cnnDropContent');
+const removeBtn  = document.getElementById('cnnRemoveBtn');
+
+// Click to open file picker
+dropzone?.addEventListener('click', (e) => {
+    if (e.target !== removeBtn && !removeBtn?.contains(e.target)) fileInput.click();
+});
+
+// Drag events
+dropzone?.addEventListener('dragover',  (e) => { e.preventDefault(); dropzone.classList.add('cnn-dz-active'); });
+dropzone?.addEventListener('dragleave', ()  => dropzone.classList.remove('cnn-dz-active'));
+dropzone?.addEventListener('drop', (e) => {
+    e.preventDefault();
+    dropzone.classList.remove('cnn-dz-active');
+    const file = e.dataTransfer.files[0];
+    if (file) handleFile(file);
+});
+
+fileInput?.addEventListener('change', () => {
+    if (fileInput.files[0]) handleFile(fileInput.files[0]);
+});
+
+function handleFile(file) {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+        previewImg.src = e.target.result;
+        previewInfo.textContent = file.name + ' · ' + (file.size / 1024).toFixed(1) + ' KB';
+        dropContent.style.display = 'none';
+        previewWrap.style.display = 'block';
+    };
+    reader.readAsDataURL(file);
+    // Sync to real input
+    const dt = new DataTransfer();
+    dt.items.add(file);
+    fileInput.files = dt.files;
+}
+
+removeBtn?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    previewImg.src = '';
+    previewInfo.textContent = '';
+    fileInput.value = '';
+    previewWrap.style.display = 'none';
+    dropContent.style.display = 'flex';
+});
+
+// Submit loading state
+document.getElementById('cnnForm')?.addEventListener('submit', function() {
+    const btn = document.getElementById('cnnSubmit');
+    btn.innerHTML = '<span class="cnn-submit-inner"><i class="fas fa-spinner fa-spin"></i><span>Analyzing Image...</span></span>';
+    btn.disabled = true;
+});
+
+// Animate land bars on load
+document.querySelectorAll('.cnn-land-bar').forEach(el => {
+    const w = el.style.width;
+    el.style.width = '0';
+    setTimeout(() => { el.style.width = w; }, 350);
+});
+</script>
+{% endblock %}

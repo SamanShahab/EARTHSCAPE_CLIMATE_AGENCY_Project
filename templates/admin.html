@@ -1,0 +1,856 @@
+﻿{% extends 'base.html' %}
+{% block title %}Admin Panel - EarthScape{% endblock %}
+{% block content %}
+<div class="admin-shell">
+
+    <!-- Sidebar -->
+    <aside class="admin-sidebar">
+        <div class="admin-brand">
+            <div class="admin-avatar"><i class="fas fa-shield-alt"></i></div>
+            <div>
+                <div class="fw-bold text-white" style="font-size:0.95rem;">{{ session.name }}</div>
+                <div class="admin-role-badge">Administrator</div>
+            </div>
+        </div>
+        <nav class="admin-nav">
+            <a href="#overview"  class="admin-nav-item active" onclick="switchTab('overview',this)"><i class="fas fa-tachometer-alt"></i><span class="nav-label">Overview</span></a>
+            <a href="#users"     class="admin-nav-item"        onclick="switchTab('users',this)"><i class="fas fa-users"></i><span class="nav-label">Users</span> <span class="admin-badge">{{ stats.users }}</span></a>
+            <a href="#datasets"  class="admin-nav-item"        onclick="switchTab('datasets',this)"><i class="fas fa-database"></i><span class="nav-label">Datasets</span> <span class="admin-badge">{{ stats.datasets }}</span></a>
+            <a href="#predictions" class="admin-nav-item"      onclick="switchTab('predictions',this)"><i class="fas fa-brain"></i><span class="nav-label">Predictions</span> <span class="admin-badge">{{ stats.predictions }}</span></a>
+            <a href="#alerts"    class="admin-nav-item"        onclick="switchTab('alerts',this)"><i class="fas fa-bell"></i><span class="nav-label">Alerts</span> <span class="admin-badge">{{ stats.alerts }}</span></a>
+            <a href="#feedback"  class="admin-nav-item"        onclick="switchTab('feedback',this)"><i class="fas fa-comment-dots"></i><span class="nav-label">Feedback</span> <span class="admin-badge">{{ stats.feedback }}</span></a>
+        </nav>
+        <div class="admin-sidebar-footer">
+            <a href="{{ url_for('analytics') }}" class="admin-nav-item"><i class="fas fa-chart-bar"></i>Analytics</a>
+            <a href="{{ url_for('logout') }}" class="admin-nav-item text-danger-soft"><i class="fas fa-sign-out-alt"></i>Logout</a>
+        </div>
+    </aside>
+
+    <!-- Overlay for mobile sidebar close -->
+    <div class="admin-overlay" id="adminOverlay" onclick="closeSidebar()"></div>
+
+    <!-- Main Content -->
+    <main class="admin-main">
+
+        <!-- Top bar with sidebar toggle (mobile) -->
+        <div class="admin-top-bar">
+            <button class="sidebar-toggle" id="sidebarToggle" onclick="toggleSidebar()">
+                <i class="fas fa-bars"></i>
+            </button>
+            <span class="admin-top-spacer"></span>
+        </div>
+
+        <!-- ── OVERVIEW TAB ── -->
+        <div id="tab-overview" class="admin-tab active">
+
+            <!-- Header -->
+            <div class="ao-header">
+                <div class="ao-particles">
+                    <span class="ao-p ao-p1"></span><span class="ao-p ao-p2"></span>
+                    <span class="ao-p ao-p3"></span><span class="ao-p ao-p4"></span>
+                    <span class="ao-p ao-p5"></span><span class="ao-p ao-p6"></span>
+                </div>
+                <div class="ao-header-inner">
+                    <div class="ao-eyebrow">Admin Workspace</div>
+                    <h2 class="ao-title"><i class="fas fa-tachometer-alt me-2"></i>Control Panel</h2>
+                    <p class="ao-subtitle">System overview, user management and quick insights</p>
+                    <div class="ao-badges">
+                        <span class="ao-badge"><span class="ao-live-dot"></span>Live System</span>
+                        <span class="ao-badge"><i class="fas fa-users me-1"></i>{{ stats.users }} Users</span>
+                        <span class="ao-badge"><i class="fas fa-brain me-1"></i>{{ stats.predictions }} Predictions</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stat Cards -->
+            <div class="ao-stats-grid">
+                {% for label, val, icon, cls, tab in [
+                    ('Total Users',   stats.users,       'fas fa-users',    'ao-s-green',  'users'),
+                    ('Datasets',      stats.datasets,    'fas fa-database', 'ao-s-blue',   'datasets'),
+                    ('Predictions',   stats.predictions, 'fas fa-brain',    'ao-s-orange', 'predictions'),
+                    ('Active Alerts', stats.alerts,      'fas fa-bell',     'ao-s-red',    'alerts'),
+                    ('Feedback',      stats.feedback,    'fas fa-comment-dots','ao-s-purple','feedback'),
+                ] %}
+                <div class="ao-stat-card {{ cls }}" onclick="switchTabById('{{ tab }}')">
+                    <div class="ao-stat-icon"><i class="{{ icon }}"></i></div>
+                    <div class="ao-stat-val">{{ val }}</div>
+                    <div class="ao-stat-lbl">{{ label }}</div>
+                    <div class="ao-stat-arrow"><i class="fas fa-arrow-right"></i></div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Main Grid -->
+            <div class="ao-main-grid">
+
+                <!-- Recent Users Table -->
+                <div class="ao-panel">
+                    <div class="ao-panel-header">
+                        <div class="ao-panel-icon"><i class="fas fa-users"></i></div>
+                        <div>
+                            <div class="ao-panel-title">Recent Users</div>
+                            <div class="ao-panel-sub">Latest registered accounts</div>
+                        </div>
+                        <button class="ao-view-btn ms-auto" onclick="switchTabById('users')">View All <i class="fas fa-arrow-right ms-1"></i></button>
+                    </div>
+                    <div class="ao-table-wrap">
+                        <table class="ao-table">
+                            <thead>
+                                <tr><th>Name</th><th>Email</th><th>Role</th><th>Joined</th></tr>
+                            </thead>
+                            <tbody>
+                                {% for user in users[:5] %}
+                                <tr class="ao-tr">
+                                    <td>
+                                        <div class="ao-user-cell">
+                                            <div class="ao-avatar">{{ user.name[0]|upper }}</div>
+                                            <span class="ao-user-name">{{ user.name }}</span>
+                                        </div>
+                                    </td>
+                                    <td class="ao-muted">{{ user.email }}</td>
+                                    <td>
+                                        <span class="ao-role-badge ao-role-{{ user.role }}">{{ user.role }}</span>
+                                    </td>
+                                    <td class="ao-muted">{{ user.created_at.strftime('%d %b %Y') if user.created_at else 'N/A' }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Role Chart -->
+                <div class="ao-panel">
+                    <div class="ao-panel-header">
+                        <div class="ao-panel-icon ao-icon-purple"><i class="fas fa-chart-pie"></i></div>
+                        <div>
+                            <div class="ao-panel-title">Role Distribution</div>
+                            <div class="ao-panel-sub">User roles breakdown</div>
+                        </div>
+                    </div>
+                    <div class="ao-chart-wrap">
+                        <canvas id="roleChart"></canvas>
+                    </div>
+                    <div class="ao-role-legend">
+                        <span class="ao-legend-dot" style="background:#ef4444"></span>Admin
+                        <span class="ao-legend-dot" style="background:#0ea5e9"></span>Analyst
+                        <span class="ao-legend-dot" style="background:#10b981"></span>User
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bottom Row: Activity + Quick Actions -->
+            <div class="ao-bottom-grid">
+
+                <!-- System Health -->
+                <div class="ao-panel">
+                    <div class="ao-panel-header">
+                        <div class="ao-panel-icon ao-icon-green"><i class="fas fa-heartbeat"></i></div>
+                        <div>
+                            <div class="ao-panel-title">System Health</div>
+                            <div class="ao-panel-sub">Live module status</div>
+                        </div>
+                        <span class="ao-all-ok ms-auto"><i class="fas fa-check-circle me-1"></i>All OK</span>
+                    </div>
+                    <div class="ao-health-list">
+                        {% for name, pct, color in [
+                            ('AI Prediction Engine', 98, '#10b981'),
+                            ('Climate Alert System', 95, '#0ea5e9'),
+                            ('Dataset Pipeline',     92, '#6c63ff'),
+                            ('Map Service',          89, '#f59e0b'),
+                            ('Report Generator',     96, '#0d6f46'),
+                        ] %}
+                        <div class="ao-health-row">
+                            <div class="ao-health-name">{{ name }}</div>
+                            <div class="ao-health-bar-wrap">
+                                <div class="ao-health-bar" style="width:{{ pct }}%;background:{{ color }}"></div>
+                            </div>
+                            <div class="ao-health-pct" style="color:{{ color }}">{{ pct }}%</div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="ao-panel">
+                    <div class="ao-panel-header">
+                        <div class="ao-panel-icon ao-icon-orange"><i class="fas fa-rocket"></i></div>
+                        <div>
+                            <div class="ao-panel-title">Quick Actions</div>
+                            <div class="ao-panel-sub">Jump to key sections</div>
+                        </div>
+                    </div>
+                    <div class="ao-actions-grid">
+                        <button class="ao-action-btn" onclick="switchTabById('users')">
+                            <i class="fas fa-users"></i><span>Manage Users</span>
+                        </button>
+                        <button class="ao-action-btn" onclick="switchTabById('datasets')">
+                            <i class="fas fa-database"></i><span>Datasets</span>
+                        </button>
+                        <button class="ao-action-btn" onclick="switchTabById('predictions')">
+                            <i class="fas fa-brain"></i><span>Predictions</span>
+                        </button>
+                        <button class="ao-action-btn" onclick="switchTabById('alerts')">
+                            <i class="fas fa-bell"></i><span>Alerts</span>
+                        </button>
+                        <button class="ao-action-btn" onclick="switchTabById('feedback')">
+                            <i class="fas fa-comment-dots"></i><span>Feedback</span>
+                        </button>
+                        <a href="{{ url_for('analytics') }}" class="ao-action-btn">
+                            <i class="fas fa-chart-bar"></i><span>Analytics</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- ── USERS TAB ── -->
+        <div id="tab-users" class="admin-tab">
+
+            <!-- Header -->
+            <div class="au-header">
+                <div class="au-particles">
+                    <span class="au-p au-p1"></span><span class="au-p au-p2"></span>
+                    <span class="au-p au-p3"></span><span class="au-p au-p4"></span>
+                    <span class="au-p au-p5"></span><span class="au-p au-p6"></span>
+                </div>
+                <div class="au-header-inner">
+                    <div class="au-eyebrow">Admin &rsaquo; User Management</div>
+                    <h2 class="au-title"><i class="fas fa-users me-2"></i>User Management</h2>
+                    <p class="au-subtitle">Manage roles, edit profiles and remove users from the system</p>
+                    <div class="au-badges">
+                        <span class="au-badge"><i class="fas fa-users me-1"></i>{{ stats.users }} Total Users</span>
+                        <span class="au-badge"><i class="fas fa-user-shield me-1"></i>Role Control</span>
+                        <span class="au-badge"><i class="fas fa-trash-alt me-1"></i>Delete Access</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Flash Messages -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% for cat, msg in messages %}
+                <div class="au-flash au-flash-{{ cat }}">
+                    <i class="fas fa-{% if cat == 'success' %}check-circle{% else %}exclamation-circle{% endif %} me-2"></i>{{ msg }}
+                </div>
+                {% endfor %}
+            {% endwith %}
+
+            <!-- Stats Row -->
+            <div class="au-stats-row">
+                <div class="au-stat au-stat-total">
+                    <div class="au-stat-icon"><i class="fas fa-users"></i></div>
+                    <div class="au-stat-val">{{ stats.users }}</div>
+                    <div class="au-stat-lbl">Total Users</div>
+                </div>
+                <div class="au-stat au-stat-admin">
+                    <div class="au-stat-icon"><i class="fas fa-user-shield"></i></div>
+                    <div class="au-stat-val">{{ users | selectattr('role','equalto','admin') | list | length }}</div>
+                    <div class="au-stat-lbl">Admins</div>
+                </div>
+                <div class="au-stat au-stat-analyst">
+                    <div class="au-stat-icon"><i class="fas fa-user-tie"></i></div>
+                    <div class="au-stat-val">{{ users | selectattr('role','equalto','analyst') | list | length }}</div>
+                    <div class="au-stat-lbl">Analysts</div>
+                </div>
+                <div class="au-stat au-stat-user">
+                    <div class="au-stat-icon"><i class="fas fa-user"></i></div>
+                    <div class="au-stat-val">{{ users | selectattr('role','equalto','user') | list | length }}</div>
+                    <div class="au-stat-lbl">Regular Users</div>
+                </div>
+            </div>
+
+            <!-- Table Panel -->
+            <div class="au-panel">
+                <div class="au-panel-header">
+                    <div class="au-panel-icon"><i class="fas fa-list"></i></div>
+                    <div>
+                        <div class="au-panel-title">All Registered Users</div>
+                        <div class="au-panel-sub">Click role to change &bull; Delete removes permanently</div>
+                    </div>
+                    <div class="au-search-wrap ms-auto">
+                        <i class="fas fa-search au-search-icon"></i>
+                        <input type="text" id="userSearch" class="au-search" placeholder="Search users..." onkeyup="filterTable('userTable', this.value)">
+                    </div>
+                </div>
+
+                <div class="au-table-wrap">
+                    <table class="au-table" id="userTable">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>User</th>
+                                <th>Email</th>
+                                <th>Role</th>
+                                <th>Joined</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for user in users %}
+                            <tr class="au-tr">
+                                <td class="au-idx">{{ loop.index }}</td>
+                                <td>
+                                    <div class="au-user-cell">
+                                        <div class="au-avatar au-av-{{ user.role }}">{{ user.name[0]|upper }}</div>
+                                        <div>
+                                            <div class="au-user-name">{{ user.name }}</div>
+                                            <div class="au-user-sub">{{ user.role|capitalize }}</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="au-email">{{ user.email }}</td>
+                                <td>
+                                    <span class="au-role-pill au-role-{{ user.role }}">
+                                        <i class="fas fa-{% if user.role == 'admin' %}shield-alt{% elif user.role == 'analyst' %}chart-bar{% else %}user{% endif %} me-1"></i>
+                                        {{ user.role|capitalize }}
+                                    </span>
+                                </td>
+                                <td class="au-date">{{ user.created_at.strftime('%d %b %Y') if user.created_at else 'N/A' }}</td>
+                                <td>
+                                    {% if user.role != 'admin' %}
+                                    <div class="au-actions">
+                                        <form method="POST" action="{{ url_for('admin_change_role', user_id=user._id) }}">
+                                            <select name="role" class="au-role-select" onchange="this.form.submit()" title="Change role">
+                                                <option value="user"    {{ 'selected' if user.role=='user' }}>User</option>
+                                                <option value="analyst" {{ 'selected' if user.role=='analyst' }}>Analyst</option>
+                                            </select>
+                                        </form>
+                                        <button class="au-edit-btn" title="Edit user"
+                                            onclick="openEditModal('{{ user._id }}','{{ user.name }}','{{ user.email }}')"
+                                        ><i class="fas fa-pen"></i></button>
+                                        <form method="POST" action="{{ url_for('admin_delete_user', user_id=user._id) }}" onsubmit="return confirm('Delete {{ user.name }}?')">
+                                            <button class="au-del-btn" title="Delete user"><i class="fas fa-trash"></i></button>
+                                        </form>
+                                    </div>
+                                    {% else %}
+                                    <span class="au-protected"><i class="fas fa-lock me-1"></i>Protected</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Empty state -->
+                {% if not users %}
+                <div class="au-empty">
+                    <i class="fas fa-users-slash"></i>
+                    <p>No users registered yet</p>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Edit Modal -->
+            <div class="au-modal-overlay" id="auModalOverlay" onclick="closeEditModal()">
+                <div class="au-modal" onclick="event.stopPropagation()">
+                    <div class="au-modal-header">
+                        <div class="au-modal-icon"><i class="fas fa-user-edit"></i></div>
+                        <div>
+                            <div class="au-modal-title">Edit User</div>
+                            <div class="au-modal-sub">Update name and email</div>
+                        </div>
+                        <button class="au-modal-close" onclick="closeEditModal()"><i class="fas fa-times"></i></button>
+                    </div>
+                    <form method="POST" id="auEditForm" class="au-modal-body">
+                        <div class="au-modal-field">
+                            <label class="au-modal-label"><i class="fas fa-user me-1"></i>Full Name</label>
+                            <input type="text" name="name" id="auEditName" class="au-modal-input" required placeholder="Enter full name">
+                        </div>
+                        <div class="au-modal-field">
+                            <label class="au-modal-label"><i class="fas fa-envelope me-1"></i>Email Address</label>
+                            <input type="email" name="email" id="auEditEmail" class="au-modal-input" required placeholder="Enter email">
+                        </div>
+                        <div class="au-modal-footer">
+                            <button type="button" class="au-modal-cancel" onclick="closeEditModal()">Cancel</button>
+                            <button type="submit" class="au-modal-save">
+                                <i class="fas fa-save me-1"></i>Save Changes
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- ── DATASETS TAB ── -->
+        <div id="tab-datasets" class="admin-tab">
+
+            <div class="ad-header">
+                <div class="ad-particles">
+                    <span class="ad-p ad-p1"></span><span class="ad-p ad-p2"></span>
+                    <span class="ad-p ad-p3"></span><span class="ad-p ad-p4"></span>
+                    <span class="ad-p ad-p5"></span><span class="ad-p ad-p6"></span>
+                </div>
+                <div class="ad-header-inner">
+                    <div class="ad-eyebrow">Admin &rsaquo; Dataset Management</div>
+                    <h2 class="ad-title"><i class="fas fa-database me-2"></i>Dataset Management</h2>
+                    <p class="ad-subtitle">View, manage and delete uploaded climate datasets</p>
+                    <div class="ad-badges">
+                        <span class="ad-badge"><i class="fas fa-database me-1"></i>{{ stats.datasets }} Datasets</span>
+                        <span class="ad-badge"><i class="fas fa-upload me-1"></i>Upload Ready</span>
+                        <span class="ad-badge"><i class="fas fa-shield-alt me-1"></i>Admin Only</span>
+                    </div>
+                </div>
+                <a href="{{ url_for('upload') }}" class="ad-upload-btn">
+                    <span class="ad-upload-shine"></span>
+                    <i class="fas fa-upload me-2"></i>Upload New Dataset
+                </a>
+            </div>
+
+            <div class="ad-stats-row">
+                <div class="ad-stat ad-stat-total">
+                    <div class="ad-stat-icon"><i class="fas fa-database"></i></div>
+                    <div class="ad-stat-val">{{ stats.datasets }}</div>
+                    <div class="ad-stat-lbl">Total Datasets</div>
+                </div>
+                <div class="ad-stat ad-stat-rows">
+                    <div class="ad-stat-icon"><i class="fas fa-table"></i></div>
+                    <div class="ad-stat-val">{{ datasets | sum(attribute='rows') if datasets else 0 }}</div>
+                    <div class="ad-stat-lbl">Total Rows</div>
+                </div>
+                <div class="ad-stat ad-stat-contrib">
+                    <div class="ad-stat-icon"><i class="fas fa-users"></i></div>
+                    <div class="ad-stat-val">{{ datasets | map(attribute='uploaded_by') | list | unique | list | length if datasets else 0 }}</div>
+                    <div class="ad-stat-lbl">Contributors</div>
+                </div>
+                <div class="ad-stat ad-stat-recent">
+                    <div class="ad-stat-icon"><i class="fas fa-clock"></i></div>
+                    <div class="ad-stat-val">{{ datasets[-1].uploaded_at.strftime('%d %b') if datasets else 'N/A' }}</div>
+                    <div class="ad-stat-lbl">Last Upload</div>
+                </div>
+            </div>
+
+            <div class="ad-panel">
+                <div class="ad-panel-header">
+                    <div class="ad-panel-icon"><i class="fas fa-list"></i></div>
+                    <div>
+                        <div class="ad-panel-title">All Uploaded Datasets</div>
+                        <div class="ad-panel-sub">{{ stats.datasets }} dataset(s) in the system</div>
+                    </div>
+                    <div class="ad-search-wrap ms-auto">
+                        <i class="fas fa-search ad-search-icon"></i>
+                        <input type="text" class="ad-search" placeholder="Search datasets..." onkeyup="filterTable('adTable', this.value)">
+                    </div>
+                </div>
+                <div class="ad-table-wrap">
+                    <table class="ad-table" id="adTable">
+                        <thead>
+                            <tr><th>#</th><th>Filename</th><th>Rows</th><th>Uploaded By</th><th>Date</th><th>Action</th></tr>
+                        </thead>
+                        <tbody>
+                            {% if datasets %}
+                            {% for ds in datasets %}
+                            <tr class="ad-tr">
+                                <td class="ad-idx">{{ loop.index }}</td>
+                                <td>
+                                    <div class="ad-file-cell">
+                                        <div class="ad-file-icon"><i class="fas fa-file-csv"></i></div>
+                                        <div>
+                                            <div class="ad-file-name">{{ ds.filename }}</div>
+                                            <div class="ad-file-sub">CSV Dataset</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td><span class="ad-rows-badge">{{ ds.rows }} rows</span></td>
+                                <td>
+                                    <div class="ad-uploader">
+                                        <div class="ad-uploader-av">{{ ds.uploaded_by[0]|upper if ds.uploaded_by else '?' }}</div>
+                                        <span class="ad-uploader-name">{{ ds.uploaded_by }}</span>
+                                    </div>
+                                </td>
+                                <td class="ad-date">{{ ds.uploaded_at.strftime('%d %b %Y') if ds.uploaded_at else 'N/A' }}</td>
+                                <td>
+                                    <form method="POST" action="{{ url_for('admin_delete_dataset', dataset_id=ds._id) }}" onsubmit="return confirm('Delete this dataset?')">
+                                        <button class="ad-del-btn" title="Delete"><i class="fas fa-trash"></i></button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                            {% else %}
+                            <tr><td colspan="6">
+                                <div class="ad-empty">
+                                    <div class="ad-empty-icon-wrap">
+                                        <div class="ad-empty-icon"><i class="fas fa-database"></i></div>
+                                        <span class="ad-empty-ring ad-er1"></span>
+                                        <span class="ad-empty-ring ad-er2"></span>
+                                        <span class="ad-empty-ring ad-er3"></span>
+                                    </div>
+                                    <div class="ad-empty-title">No Datasets Yet</div>
+                                    <p class="ad-empty-sub">Upload your first climate dataset to get started</p>
+                                    <a href="{{ url_for('upload') }}" class="ad-empty-btn"><i class="fas fa-upload me-2"></i>Upload Dataset</a>
+                                </div>
+                            </td></tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- PREDICTIONS TAB -->
+        <div id="tab-predictions" class="admin-tab">
+
+            <div class="ap-header">
+                <div class="ap-particles">
+                    <span class="ap-p ap-p1"></span><span class="ap-p ap-p2"></span>
+                    <span class="ap-p ap-p3"></span><span class="ap-p ap-p4"></span>
+                    <span class="ap-p ap-p5"></span><span class="ap-p ap-p6"></span>
+                </div>
+                <div class="ap-header-inner">
+                    <div class="ap-eyebrow">Admin &rsaquo; Prediction Logs</div>
+                    <h2 class="ap-title"><i class="fas fa-brain me-2"></i>Prediction Logs</h2>
+                    <p class="ap-subtitle">All AI predictions made by users across the system</p>
+                    <div class="ap-badges">
+                        <span class="ap-badge"><i class="fas fa-brain me-1"></i>{{ stats.predictions }} Total</span>
+                        <span class="ap-badge"><i class="fas fa-bolt me-1"></i>AI Powered</span>
+                        <span class="ap-badge"><i class="fas fa-history me-1"></i>Full Log</span>
+                    </div>
+                </div>
+                <form method="POST" action="{{ url_for('admin_clear_predictions') }}" onsubmit="return confirm('Clear all prediction logs?')" class="ap-clear-form">
+                    <button class="ap-clear-btn"><i class="fas fa-trash me-2"></i>Clear All Logs</button>
+                </form>
+            </div>
+
+            <div class="ap-stats-row">
+                <div class="ap-stat ap-s-total">
+                    <div class="ap-stat-icon"><i class="fas fa-brain"></i></div>
+                    <div class="ap-stat-val">{{ stats.predictions }}</div>
+                    <div class="ap-stat-lbl">Total Predictions</div>
+                </div>
+                <div class="ap-stat ap-s-high">
+                    <div class="ap-stat-icon"><i class="fas fa-exclamation-triangle"></i></div>
+                    <div class="ap-stat-val">{{ predictions | selectattr('result','equalto','High Risk') | list | length if predictions else 0 }}</div>
+                    <div class="ap-stat-lbl">High Risk</div>
+                </div>
+                <div class="ap-stat ap-s-medium">
+                    <div class="ap-stat-icon"><i class="fas fa-exclamation-circle"></i></div>
+                    <div class="ap-stat-val">{{ predictions | selectattr('result','equalto','Medium Risk') | list | length if predictions else 0 }}</div>
+                    <div class="ap-stat-lbl">Medium Risk</div>
+                </div>
+                <div class="ap-stat ap-s-low">
+                    <div class="ap-stat-icon"><i class="fas fa-check-circle"></i></div>
+                    <div class="ap-stat-val">{{ predictions | selectattr('result','equalto','Low Risk') | list | length if predictions else 0 }}</div>
+                    <div class="ap-stat-lbl">Low Risk</div>
+                </div>
+            </div>
+
+            <div class="ap-panel">
+                <div class="ap-panel-header">
+                    <div class="ap-panel-icon"><i class="fas fa-list"></i></div>
+                    <div>
+                        <div class="ap-panel-title">All Prediction Records</div>
+                        <div class="ap-panel-sub">{{ stats.predictions }} prediction(s) logged</div>
+                    </div>
+                    <div class="ap-search-wrap ms-auto">
+                        <i class="fas fa-search ap-search-icon"></i>
+                        <input type="text" class="ap-search" placeholder="Search predictions..." onkeyup="filterTable('apTable', this.value)">
+                    </div>
+                </div>
+                <div class="ap-table-wrap">
+                    <table class="ap-table" id="apTable">
+                        <thead>
+                            <tr><th>#</th><th>User</th><th>Result</th><th>Temp</th><th>Humidity</th><th>CO&#8322;</th><th>Date</th></tr>
+                        </thead>
+                        <tbody>
+                            {% if predictions %}
+                            {% for p in predictions %}
+                            <tr class="ap-tr">
+                                <td class="ap-idx">{{ loop.index }}</td>
+                                <td>
+                                    <div class="ap-user-cell">
+                                        <div class="ap-avatar">{{ p.user[0]|upper if p.user else '?' }}</div>
+                                        <span class="ap-user-name">{{ p.user }}</span>
+                                    </div>
+                                </td>
+                                <td>
+                                    {% if p.result == 'High Risk' %}
+                                    <span class="ap-risk-pill ap-risk-high"><i class="fas fa-exclamation-triangle me-1"></i>High Risk</span>
+                                    {% elif p.result == 'Medium Risk' %}
+                                    <span class="ap-risk-pill ap-risk-medium"><i class="fas fa-exclamation-circle me-1"></i>Medium Risk</span>
+                                    {% elif p.result == 'Low Risk' %}
+                                    <span class="ap-risk-pill ap-risk-low"><i class="fas fa-check-circle me-1"></i>Low Risk</span>
+                                    {% else %}
+                                    <span class="ap-risk-pill ap-risk-na">N/A</span>
+                                    {% endif %}
+                                </td>
+                                <td><span class="ap-metric ap-metric-temp">{{ p.temperature }}&#176;C</span></td>
+                                <td><span class="ap-metric ap-metric-hum">{{ p.humidity }}%</span></td>
+                                <td><span class="ap-metric ap-metric-co2">{{ p.co2 }} ppm</span></td>
+                                <td class="ap-date">{{ p.timestamp.strftime('%d %b %Y %H:%M') if p.timestamp else 'N/A' }}</td>
+                            </tr>
+                            {% endfor %}
+                            {% else %}
+                            <tr><td colspan="7">
+                                <div class="ap-empty">
+                                    <div class="ap-empty-icon-wrap">
+                                        <div class="ap-empty-icon"><i class="fas fa-brain"></i></div>
+                                        <span class="ap-empty-ring ap-er1"></span>
+                                        <span class="ap-empty-ring ap-er2"></span>
+                                        <span class="ap-empty-ring ap-er3"></span>
+                                    </div>
+                                    <div class="ap-empty-title">No Predictions Yet</div>
+                                    <p class="ap-empty-sub">AI predictions will appear here once users start using the system</p>
+                                </div>
+                            </td></tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+        <!-- ── ALERTS TAB ── -->
+        <!-- ALERTS TAB -->
+        <div id="tab-alerts" class="admin-tab">
+
+            <!-- Header -->
+            <div class="aal-header">
+                <div class="aal-particles">
+                    <span class="aal-p aal-p1"></span><span class="aal-p aal-p2"></span>
+                    <span class="aal-p aal-p3"></span><span class="aal-p aal-p4"></span>
+                    <span class="aal-p aal-p5"></span><span class="aal-p aal-p6"></span>
+                </div>
+                <div class="aal-header-inner">
+                    <div class="aal-header-text">
+                        <span class="aal-eyebrow"><i class="fas fa-shield-alt me-1"></i>Climate Monitoring</span>
+                        <h2 class="aal-title">Alert Management</h2>
+                        <p class="aal-subtitle">Monitor, track and manage all climate risk alerts in real-time</p>
+                        <div class="aal-badges">
+                            <span class="aal-badge"><i class="fas fa-bell me-1"></i>Live Alerts</span>
+                            <span class="aal-badge"><i class="fas fa-exclamation-triangle me-1"></i>Risk Tracking</span>
+                            <span class="aal-badge"><i class="fas fa-clock me-1"></i>Real-time</span>
+                        </div>
+                    </div>
+                    <form method="POST" action="{{ url_for('admin_clear_alerts') }}" onsubmit="return confirm('Clear all alerts?')" class="aal-clear-form">
+                        <button class="aal-clear-btn"><i class="fas fa-trash-alt me-2"></i>Clear All Alerts</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Stat Cards -->
+            <div class="aal-stats">
+                <div class="aal-stat-card aal-sc-total">
+                    <div class="aal-stat-icon"><i class="fas fa-bell"></i></div>
+                    <div class="aal-stat-val">{{ all_alerts | length if all_alerts else 0 }}</div>
+                    <div class="aal-stat-lbl">Total Alerts</div>
+                </div>
+                <div class="aal-stat-card aal-sc-high">
+                    <div class="aal-stat-icon"><i class="fas fa-exclamation-triangle"></i></div>
+                    <div class="aal-stat-val">{{ all_alerts | selectattr('severity','equalto','High') | list | length if all_alerts else 0 }}</div>
+                    <div class="aal-stat-lbl">High Severity</div>
+                </div>
+                <div class="aal-stat-card aal-sc-medium">
+                    <div class="aal-stat-icon"><i class="fas fa-exclamation-circle"></i></div>
+                    <div class="aal-stat-val">{{ all_alerts | selectattr('severity','equalto','Medium') | list | length if all_alerts else 0 }}</div>
+                    <div class="aal-stat-lbl">Medium Severity</div>
+                </div>
+                <div class="aal-stat-card aal-sc-low">
+                    <div class="aal-stat-icon"><i class="fas fa-check-circle"></i></div>
+                    <div class="aal-stat-val">{{ all_alerts | selectattr('severity','equalto','Low') | list | length if all_alerts else 0 }}</div>
+                    <div class="aal-stat-lbl">Low Severity</div>
+                </div>
+            </div>
+
+            <!-- Table Panel -->
+            <div class="aal-panel">
+                <div class="aal-panel-header">
+                    <div class="aal-panel-icon"><i class="fas fa-list-ul"></i></div>
+                    <div>
+                        <div class="aal-panel-title">All Alert Records</div>
+                        <div class="aal-panel-sub">{{ all_alerts | length if all_alerts else 0 }} alert(s) logged</div>
+                    </div>
+                    <div class="aal-search-wrap ms-auto">
+                        <i class="fas fa-search aal-search-icon"></i>
+                        <input type="text" class="aal-search" placeholder="Search alerts..." onkeyup="filterTable('aalTable', this.value)">
+                    </div>
+                </div>
+                <div class="aal-table-wrap">
+                    <table class="aal-table" id="aalTable">
+                        <thead>
+                            <tr><th>#</th><th>Type</th><th>Message</th><th>Severity</th><th>Date</th><th>Action</th></tr>
+                        </thead>
+                        <tbody>
+                            {% if all_alerts %}
+                            {% for a in all_alerts %}
+                            <tr class="aal-tr">
+                                <td class="aal-idx">{{ loop.index }}</td>
+                                <td>
+                                    <div class="aal-type-cell">
+                                        <div class="aal-type-icon">{{ a.icon if a.icon else 'âš ' }}</div>
+                                        <span class="aal-type-name">{{ a.type }}</span>
+                                    </div>
+                                </td>
+                                <td class="aal-msg">{{ a.message[:70] if a.message else 'N/A' }}{% if a.message and a.message|length > 70 %}...{% endif %}</td>
+                                <td>
+                                    {% if a.severity == 'High' %}
+                                    <span class="aal-sev-pill aal-sev-high"><i class="fas fa-exclamation-triangle me-1"></i>High</span>
+                                    {% elif a.severity == 'Medium' %}
+                                    <span class="aal-sev-pill aal-sev-medium"><i class="fas fa-exclamation-circle me-1"></i>Medium</span>
+                                    {% elif a.severity == 'Low' %}
+                                    <span class="aal-sev-pill aal-sev-low"><i class="fas fa-check-circle me-1"></i>Low</span>
+                                    {% else %}
+                                    <span class="aal-sev-pill aal-sev-na">N/A</span>
+                                    {% endif %}
+                                </td>
+                                <td class="aal-date">{{ a.timestamp.strftime('%d %b %Y %H:%M') if a.timestamp else 'N/A' }}</td>
+                                <td>
+                                    <form method="POST" action="{{ url_for('admin_delete_alert', alert_id=a._id) }}" onsubmit="return confirm('Delete this alert?')">
+                                        <button class="aal-del-btn"><i class="fas fa-trash-alt"></i></button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                            {% else %}
+                            <tr><td colspan="6">
+                                <div class="aal-empty">
+                                    <div class="aal-empty-icon-wrap">
+                                        <div class="aal-empty-icon"><i class="fas fa-bell-slash"></i></div>
+                                        <span class="aal-empty-ring aal-er1"></span>
+                                        <span class="aal-empty-ring aal-er2"></span>
+                                        <span class="aal-empty-ring aal-er3"></span>
+                                    </div>
+                                    <div class="aal-empty-title">No Alerts Found</div>
+                                    <p class="aal-empty-sub">Climate alerts will appear here when risk thresholds are triggered</p>
+                                </div>
+                            </td></tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+        <!-- ── FEEDBACK TAB ── -->
+        <div id="tab-feedback" class="admin-tab admin-feedback-tab">
+            <div class="af-header">
+                <div class="af-header-glow af-glow-one"></div>
+                <div class="af-header-glow af-glow-two"></div>
+                <div class="af-header-inner">
+                    <div>
+                        <div class="af-eyebrow"><i class="fas fa-comment-dots me-1"></i>Community Pulse</div>
+                        <h2 class="af-title">Feedback Management</h2>
+                        <p class="af-subtitle">Review user insights and keep EarthScape moving forward</p>
+                    </div>
+                    <div class="af-header-mark"><i class="fas fa-comments"></i></div>
+                </div>
+                <form method="POST" action="{{ url_for('admin_clear_feedback') }}" onsubmit="return confirm('Clear all feedback?')">
+                    <button class="af-clear-btn"><i class="fas fa-trash-alt me-1"></i>Clear All</button>
+                </form>
+            </div>
+
+            <div class="af-summary-row">
+                <div class="af-summary-card"><span class="af-summary-icon"><i class="fas fa-inbox"></i></span><span><strong>{{ feedbacks | length if feedbacks else 0 }}</strong><small>Total responses</small></span></div>
+                <div class="af-summary-card"><span class="af-summary-icon af-summary-icon-gold"><i class="fas fa-star"></i></span><span><strong>Community</strong><small>Voice matters here</small></span></div>
+                <div class="af-summary-card"><span class="af-summary-icon af-summary-icon-teal"><i class="fas fa-bolt"></i></span><span><strong>Live</strong><small>Review queue status</small></span></div>
+            </div>
+
+            <div class="af-section-heading">
+                <div><span class="af-section-kicker">Inbox</span><h3>Recent feedback</h3></div>
+                <span class="af-section-count">{{ feedbacks | length if feedbacks else 0 }} entries</span>
+            </div>
+
+            <div class="af-grid">
+                {% if feedbacks %}
+                {% for fb in feedbacks %}
+                <div class="af-card-wrap">
+                    <div class="af-card">
+                        <div class="af-card-head">
+                            <div>
+                                <div class="af-user"><span class="af-avatar">{{ fb.name[0]|upper }}</span><span><strong>{{ fb.name }}</strong><small>{{ fb.email }}</small></span></div>
+                            </div>
+                            <div class="af-card-meta">
+                                <div class="af-rating">{{ '★' * fb.rating }}<span>{{ '★' * (5 - fb.rating) }}</span></div>
+                                <small>{{ fb.timestamp.strftime('%d %b %Y') if fb.timestamp else '' }}</small>
+                            </div>
+                        </div>
+                        <div class="af-subject"><i class="fas fa-tag"></i>{{ fb.subject }}</div>
+                        <p class="af-message">{{ fb.message }}</p>
+                        <form method="POST" action="{{ url_for('admin_delete_feedback', feedback_id=fb._id) }}" onsubmit="return confirm('Delete this feedback?')">
+                            <button class="af-delete-btn"><i class="fas fa-trash-alt"></i><span>Delete</span></button>
+                        </form>
+                    </div>
+                </div>
+                {% endfor %}
+                {% else %}
+                <div class="af-empty">
+                    <div class="af-empty-icon"><i class="fas fa-comment-slash"></i></div>
+                    <h3>No feedback yet</h3>
+                    <p>New responses will appear here as your community shares its voice.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+    </main>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function toggleSidebar() {
+    const shell = document.querySelector('.admin-shell');
+    const overlay = document.getElementById('adminOverlay');
+    shell.classList.toggle('sidebar-open');
+    overlay.classList.toggle('active');
+}
+function closeSidebar() {
+    document.querySelector('.admin-shell').classList.remove('sidebar-open');
+    document.getElementById('adminOverlay').classList.remove('active');
+}
+function switchTab(tabId, el) {
+    document.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.admin-nav-item').forEach(n => n.classList.remove('active'));
+    document.getElementById('tab-' + tabId).classList.add('active');
+    if (el) el.classList.add('active');
+    closeSidebar();
+    event.preventDefault();
+}
+function switchTabById(tabId) {
+    document.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.admin-nav-item').forEach(n => n.classList.remove('active'));
+    document.getElementById('tab-' + tabId).classList.add('active');
+    document.querySelector(`[onclick="switchTab('${tabId}',this)"]`)?.classList.add('active');
+}
+function filterTable(tableId, query) {
+    const rows = document.querySelectorAll('#' + tableId + ' tbody tr');
+    rows.forEach(row => {
+        row.style.display = row.textContent.toLowerCase().includes(query.toLowerCase()) ? '' : 'none';
+    });
+}
+
+// Role pie chart
+const roleData = {
+    admin:   {{ users | selectattr('role','equalto','admin')   | list | length }},
+    analyst: {{ users | selectattr('role','equalto','analyst') | list | length }},
+    user:    {{ users | selectattr('role','equalto','user')    | list | length }},
+};
+new Chart(document.getElementById('roleChart').getContext('2d'), {
+    type: 'doughnut',
+    data: {
+        labels: ['Admin', 'Analyst', 'User'],
+        datasets: [{ data: [roleData.admin, roleData.analyst, roleData.user], backgroundColor: ['#dc3545','#0dcaf0','#6c757d'], borderWidth: 0 }]
+    },
+    options: { responsive: true, plugins: { legend: { position: 'bottom' } }, cutout: '65%' }
+});
+
+// Auto-open tab from hash
+const hash = window.location.hash.replace('#','');
+if (hash && document.getElementById('tab-' + hash)) switchTabById(hash);
+
+// Edit user modal
+function openEditModal(id, name, email) {
+    document.getElementById('auEditForm').action = `/admin/user/${id}/edit`;
+    document.getElementById('auEditName').value  = name;
+    document.getElementById('auEditEmail').value = email;
+    document.getElementById('auModalOverlay').classList.add('au-modal-open');
+    document.body.style.overflow = 'hidden';
+}
+function closeEditModal() {
+    document.getElementById('auModalOverlay').classList.remove('au-modal-open');
+    document.body.style.overflow = '';
+}
+</script>
+{% endblock %}

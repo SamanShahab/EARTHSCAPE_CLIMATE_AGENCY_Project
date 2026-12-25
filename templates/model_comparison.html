@@ -1,0 +1,194 @@
+{% extends 'base.html' %}
+{% block title %}Model Comparison - EarthScape{% endblock %}
+{% block content %}
+{% set page_title = 'Model Comparison' %}
+{% if session.role == 'user' %}{% include 'sidebar_user.html' %}{% else %}{% include 'sidebar_analytics.html' %}{% endif %}
+<div class="mc-shell">
+
+    <!-- Header -->
+    <div class="mc-header mc-fade-up" style="--d:0ms">
+        <div class="mc-header-particles">
+            <span class="mc-p mc-p1"></span><span class="mc-p mc-p2"></span>
+            <span class="mc-p mc-p3"></span><span class="mc-p mc-p4"></span>
+            <span class="mc-p mc-p5"></span><span class="mc-p mc-p6"></span>
+        </div>
+        <div class="mc-header-inner">
+            <div class="mc-eyebrow"><span class="mc-live-dot"></span>AI Evaluation Laboratory</div>
+            <h2 class="mc-title"><i class="fas fa-chart-bar me-2"></i>Model Comparison</h2>
+            <p class="mc-subtitle">Compare all algorithms — accuracy, precision, recall, F1 score &amp; regression metrics</p>
+            <div class="mc-badges">
+                <span class="mc-badge"><i class="fas fa-brain me-1"></i>8 Algorithms</span>
+                <span class="mc-badge"><i class="fas fa-tags me-1"></i>Classification</span>
+                <span class="mc-badge"><i class="fas fa-chart-line me-1"></i>Regression</span>
+                <span class="mc-badge"><i class="fas fa-trophy me-1"></i>Benchmarked</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Top Model Cards -->
+    {% set clf_models = metrics.items() | selectattr('1.accuracy', 'defined') | list %}
+    {% if clf_models %}
+    <div class="mc-top-cards mc-fade-up" style="--d:60ms">
+        {% set sorted_clf = clf_models | sort(attribute='1.accuracy', reverse=True) %}
+        {% for model, m in sorted_clf[:3] %}
+        <div class="mc-top-card {% if loop.index == 1 %}mc-top-gold{% elif loop.index == 2 %}mc-top-silver{% else %}mc-top-bronze{% endif %}">
+            <div class="mc-top-rank">{% if loop.index == 1 %}🥇{% elif loop.index == 2 %}🥈{% else %}🥉{% endif %}</div>
+            <div class="mc-top-name">{{ model }}</div>
+            <div class="mc-top-acc">{{ m.accuracy }}%</div>
+            <div class="mc-top-lbl">Accuracy</div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Classification Table -->
+    <div class="mc-panel mc-fade-up" style="--d:120ms">
+        <div class="mc-panel-header">
+            <div class="mc-panel-icon mc-icon-green"><i class="fas fa-tags"></i></div>
+            <div>
+                <div class="mc-panel-title">Classification Models</div>
+                <div class="mc-panel-sub">Accuracy · Precision · Recall · F1 Score</div>
+            </div>
+            <span class="mc-panel-badge">Classification</span>
+        </div>
+        <div class="mc-table-wrap">
+            <table class="mc-table">
+                <thead>
+                    <tr><th>Model</th><th>Accuracy</th><th>Precision</th><th>Recall</th><th>F1 Score</th><th>Performance</th></tr>
+                </thead>
+                <tbody>
+                    {% for model, m in metrics.items() if m.get('accuracy') %}
+                    {% set acc = m.accuracy | float %}
+                    {% set tier = 'high' if acc >= 90 else ('medium' if acc >= 80 else 'low') %}
+                    <tr class="mc-tr mc-fade-up" style="--d:{{ loop.index * 50 }}ms">
+                        <td>
+                            <div class="mc-model-cell">
+                                <div class="mc-model-av mc-av-{{ tier }}">{{ model[0] | upper }}</div>
+                                <span class="mc-model-name">{{ model }}</span>
+                            </div>
+                        </td>
+                        <td><span class="mc-acc-pill mc-acc-{{ tier }}">{{ m.accuracy }}%</span></td>
+                        <td class="mc-metric">{{ m.precision }}%</td>
+                        <td class="mc-metric">{{ m.recall }}%</td>
+                        <td class="mc-metric">{{ m.f1 }}%</td>
+                        <td class="mc-bar-td">
+                            <div class="mc-bar-wrap">
+                                <div class="mc-bar mc-bar-{{ tier }}" style="width:{{ m.accuracy }}%"></div>
+                            </div>
+                            <span class="mc-bar-pct">{{ m.accuracy }}%</span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Regression Table -->
+    <div class="mc-panel mc-fade-up" style="--d:180ms">
+        <div class="mc-panel-header">
+            <div class="mc-panel-icon mc-icon-blue"><i class="fas fa-chart-line"></i></div>
+            <div>
+                <div class="mc-panel-title">Regression Models</div>
+                <div class="mc-panel-sub">MAE · MSE · RMSE · R² Score</div>
+            </div>
+            <span class="mc-panel-badge mc-badge-blue">Regression</span>
+        </div>
+        <div class="mc-table-wrap">
+            <table class="mc-table">
+                <thead>
+                    <tr><th>Model</th><th>MAE</th><th>MSE</th><th>RMSE</th><th>R² Score</th></tr>
+                </thead>
+                <tbody>
+                    {% for model, m in metrics.items() if m.get('mae') %}
+                    <tr class="mc-tr mc-fade-up" style="--d:{{ loop.index * 50 }}ms">
+                        <td>
+                            <div class="mc-model-cell">
+                                <div class="mc-model-av mc-av-blue">{{ model[0] | upper }}</div>
+                                <span class="mc-model-name">{{ model }}</span>
+                            </div>
+                        </td>
+                        <td class="mc-metric">{{ m.mae }}</td>
+                        <td class="mc-metric">{{ m.mse }}</td>
+                        <td class="mc-metric">{{ m.rmse }}</td>
+                        <td><span class="mc-r2-pill">{{ m.r2 }}</span></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Chart Panel -->
+    <div class="mc-panel mc-fade-up" style="--d:240ms">
+        <div class="mc-panel-header">
+            <div class="mc-panel-icon mc-icon-amber"><i class="fas fa-chart-bar"></i></div>
+            <div>
+                <div class="mc-panel-title">Accuracy Comparison Chart</div>
+                <div class="mc-panel-sub">Visual benchmark across all classification models</div>
+            </div>
+            <span class="mc-panel-badge mc-badge-amber">Live Chart</span>
+        </div>
+        <div class="mc-chart-wrap">
+            <canvas id="compChart" height="80"></canvas>
+        </div>
+    </div>
+
+</div>
+        </div><!-- end admin-tab-content -->
+    </main>
+</div><!-- end admin-shell -->
+<div class="admin-overlay" id="adminOverlay" onclick="toggleMobileSidebar()"></div>
+{% endblock %}
+{% block scripts %}
+<script>
+new Chart(document.getElementById('compChart').getContext('2d'), {
+    type: 'bar',
+    data: {
+        labels: ['ANN', 'Random Forest', 'Decision Tree', 'KNN', 'Naive Bayes'],
+        datasets: [{
+            label: 'Accuracy (%)',
+            data: [95.1, 94.2, 89.5, 86.7, 82.3],
+            backgroundColor: [
+                'rgba(13,111,70,0.85)',
+                'rgba(13,111,70,0.7)',
+                'rgba(14,165,233,0.75)',
+                'rgba(245,158,11,0.75)',
+                'rgba(139,92,246,0.75)'
+            ],
+            borderRadius: 10,
+            borderSkipped: false
+        }]
+    },
+    options: {
+        responsive: true,
+        animation: { duration: 1000, easing: 'easeInOutQuart' },
+        plugins: {
+            legend: { display: false },
+            tooltip: {
+                backgroundColor: '#0d6f46',
+                titleColor: '#fff',
+                bodyColor: '#a7f3d0',
+                cornerRadius: 10,
+                padding: 10
+            }
+        },
+        scales: {
+            y: {
+                min: 75, max: 100,
+                grid: { color: 'rgba(17,24,39,0.05)' },
+                ticks: { color: '#6b7280', font: { size: 11 } }
+            },
+            x: {
+                grid: { display: false },
+                ticks: { color: '#6b7280', font: { size: 11 } }
+            }
+        }
+    }
+});
+function toggleMobileSidebar() {
+    document.querySelector('.admin-shell').classList.toggle('sidebar-open');
+    document.getElementById('adminOverlay').classList.toggle('active');
+}
+</script>
+{% endblock %}

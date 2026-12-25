@@ -1,0 +1,239 @@
+{% extends 'base.html' %}
+{% block title %}ANN Prediction - EarthScape{% endblock %}
+{% block content %}
+{% set page_title = 'ANN Prediction' %}
+{% include 'sidebar_user.html' %}
+
+<!-- ── PAGE HEADER ── -->
+<div class="ann-header reveal-on-scroll">
+    <div class="ann-header-bg"></div>
+    <div class="ann-header-particles">
+        <span></span><span></span><span></span><span></span><span></span><span></span>
+    </div>
+    <div class="ann-header-left">
+        <div class="ann-eyebrow"><span class="ann-dot"></span>Deep Learning Engine</div>
+        <h2 class="ann-title"><i class="fas fa-network-wired me-2"></i>ANN Climate Prediction</h2>
+        <p class="ann-subtitle">Artificial Neural Network with multi-layer processing — 8 climate factors for superior accuracy</p>
+    </div>
+    <div class="ann-header-badges">
+        <div class="ann-badge ann-badge-green"><i class="fas fa-brain me-1"></i>Neural Network</div>
+        <div class="ann-badge ann-badge-teal"><i class="fas fa-layer-group me-1"></i>Multi-Layer</div>
+        <div class="ann-badge ann-badge-amber"><i class="fas fa-bolt me-1"></i>8 Factors</div>
+    </div>
+</div>
+
+<!-- ── MAIN LAYOUT ── -->
+<div class="ann-layout">
+
+    <!-- ── LEFT: INPUT FORM ── -->
+    <div class="ann-form-panel reveal-on-scroll">
+        <div class="ann-panel-header">
+            <div class="ann-panel-icon">
+                <i class="fas fa-sliders-h"></i>
+            </div>
+            <div>
+                <div class="ann-panel-title">8 Climate Factors</div>
+                <div class="ann-panel-sub">All parameters required for ANN processing</div>
+            </div>
+        </div>
+
+        <form method="POST" id="annForm">
+            <div class="ann-fields-grid">
+                {% for name, label, unit, ph, icon, cls in [
+                    ('temperature',    'Temperature',    '°C',   '36',  'fas fa-thermometer-half',    'ann-f-red'),
+                    ('humidity',       'Humidity',       '%',    '72',  'fas fa-tint',                'ann-f-blue'),
+                    ('rainfall',       'Rainfall',       'mm',   '5',   'fas fa-cloud-rain',          'ann-f-teal'),
+                    ('co2',            'CO₂ Level',      'ppm',  '440', 'fas fa-smog',                'ann-f-orange'),
+                    ('pressure',       'Pressure',       'hPa',  '1005','fas fa-compress-arrows-alt', 'ann-f-purple'),
+                    ('wind_speed',     'Wind Speed',     'km/h', '18',  'fas fa-wind',                'ann-f-sky'),
+                    ('soil_moisture',  'Soil Moisture',  '%',    '35',  'fas fa-seedling',            'ann-f-green'),
+                    ('solar_radiation','Solar Radiation','W/m²', '650', 'fas fa-sun',                 'ann-f-yellow'),
+                ] %}
+                <div class="ann-field {{ cls }}">
+                    <div class="ann-field-label">
+                        <i class="{{ icon }}"></i>{{ label }}
+                        <span class="ann-field-unit">{{ unit }}</span>
+                    </div>
+                    <input type="number" step="0.1" name="{{ name }}"
+                           class="ann-input" placeholder="{{ ph }}" required>
+                </div>
+                {% endfor %}
+            </div>
+
+            <button type="submit" class="ann-submit-btn" id="annSubmit">
+                <span class="ann-submit-inner">
+                    <i class="fas fa-network-wired"></i>
+                    <span>Run ANN Prediction</span>
+                </span>
+                <div class="ann-submit-shine"></div>
+            </button>
+        </form>
+
+        <!-- ANN Architecture Info -->
+        <div class="ann-arch-card">
+            <div class="ann-arch-label"><i class="fas fa-project-diagram me-1"></i>Network Architecture</div>
+            <div class="ann-arch-layers">
+                <div class="ann-arch-layer ann-layer-input">
+                    <div class="ann-layer-nodes">
+                        <span></span><span></span><span></span><span></span>
+                        <span></span><span></span><span></span><span></span>
+                    </div>
+                    <div class="ann-layer-name">Input<br><small>8 nodes</small></div>
+                </div>
+                <div class="ann-arch-arrow"><i class="fas fa-chevron-right"></i></div>
+                <div class="ann-arch-layer ann-layer-hidden1">
+                    <div class="ann-layer-nodes">
+                        <span></span><span></span><span></span><span></span><span></span>
+                    </div>
+                    <div class="ann-layer-name">Hidden 1<br><small>64 nodes</small></div>
+                </div>
+                <div class="ann-arch-arrow"><i class="fas fa-chevron-right"></i></div>
+                <div class="ann-arch-layer ann-layer-hidden2">
+                    <div class="ann-layer-nodes">
+                        <span></span><span></span><span></span>
+                    </div>
+                    <div class="ann-layer-name">Hidden 2<br><small>32 nodes</small></div>
+                </div>
+                <div class="ann-arch-arrow"><i class="fas fa-chevron-right"></i></div>
+                <div class="ann-arch-layer ann-layer-output">
+                    <div class="ann-layer-nodes">
+                        <span></span>
+                    </div>
+                    <div class="ann-layer-name">Output<br><small>Risk</small></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── RIGHT: RESULTS ── -->
+    <div class="ann-result-panel reveal-on-scroll">
+        {% if result %}
+
+        <!-- Main Risk Result -->
+        <div class="ann-result-hero ann-hero-{{ result.risk|lower }}">
+            <div class="ann-result-hero-glow"></div>
+            <div class="ann-result-hero-content">
+                <div class="ann-result-label">ANN Prediction Result</div>
+                <div class="ann-risk-badge ann-rb-{{ result.risk|lower }}">
+                    {% if result.risk|lower == 'high' %}
+                        <i class="fas fa-exclamation-triangle"></i>
+                    {% elif result.risk|lower == 'medium' %}
+                        <i class="fas fa-exclamation-circle"></i>
+                    {% else %}
+                        <i class="fas fa-check-circle"></i>
+                    {% endif %}
+                    {{ result.risk|upper }} RISK
+                </div>
+                <div class="ann-result-note">Powered by Artificial Neural Network</div>
+            </div>
+        </div>
+
+        <!-- Stats Row -->
+        <div class="ann-stats-row">
+            <div class="ann-stat-chip ann-chip-green">
+                <div class="ann-chip-icon"><i class="fas fa-percentage"></i></div>
+                <div>
+                    <div class="ann-chip-val">{{ result.confidence }}%</div>
+                    <div class="ann-chip-lbl">Confidence</div>
+                </div>
+            </div>
+            <div class="ann-stat-chip ann-chip-blue">
+                <div class="ann-chip-icon"><i class="fas fa-thermometer-half"></i></div>
+                <div>
+                    <div class="ann-chip-val">{{ result.predicted_temp }}°C</div>
+                    <div class="ann-chip-lbl">Predicted Temp</div>
+                </div>
+            </div>
+            <div class="ann-stat-chip ann-chip-teal">
+                <div class="ann-chip-icon"><i class="fas fa-layer-group"></i></div>
+                <div>
+                    <div class="ann-chip-val">3</div>
+                    <div class="ann-chip-lbl">Hidden Layers</div>
+                </div>
+            </div>
+            <div class="ann-stat-chip ann-chip-purple">
+                <div class="ann-chip-icon"><i class="fas fa-database"></i></div>
+                <div>
+                    <div class="ann-chip-val">8</div>
+                    <div class="ann-chip-lbl">Input Factors</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Confidence Bar -->
+        <div class="ann-conf-card">
+            <div class="ann-conf-header">
+                <div class="ann-conf-title"><i class="fas fa-chart-bar me-2"></i>Model Confidence</div>
+                <div class="ann-conf-pct-badge">{{ result.confidence }}%</div>
+            </div>
+            <div class="ann-conf-bar-wrap">
+                <div class="ann-conf-bar-fill ann-conf-{{ result.risk|lower }}" style="width:{{ result.confidence }}%"></div>
+            </div>
+            <div class="ann-conf-footer">
+                <span>0%</span>
+                <span class="ann-conf-note">ANN Deep Learning Score</span>
+                <span>100%</span>
+            </div>
+        </div>
+
+        <!-- ANN Advantage Info -->
+        <div class="ann-info-card">
+            <div class="ann-info-icon"><i class="fas fa-info-circle"></i></div>
+            <div class="ann-info-text">
+                ANN processes <strong>8 input factors</strong> through multiple hidden layers, capturing complex non-linear relationships for higher accuracy than traditional ML models.
+            </div>
+        </div>
+
+        {% else %}
+
+        <!-- Empty State -->
+        <div class="ann-empty">
+            <div class="ann-empty-rings">
+                <span></span><span></span><span></span>
+            </div>
+            <div class="ann-empty-icon">
+                <i class="fas fa-network-wired"></i>
+            </div>
+            <h5 class="ann-empty-title">Neural Network Ready</h5>
+            <p class="ann-empty-text">Enter all 8 climate factors on the left to activate the ANN deep learning model for advanced climate risk prediction.</p>
+            <div class="ann-empty-chips">
+                <span><i class="fas fa-thermometer-half me-1"></i>Temperature</span>
+                <span><i class="fas fa-tint me-1"></i>Humidity</span>
+                <span><i class="fas fa-cloud-rain me-1"></i>Rainfall</span>
+                <span><i class="fas fa-smog me-1"></i>CO₂</span>
+                <span><i class="fas fa-wind me-1"></i>Wind</span>
+                <span><i class="fas fa-sun me-1"></i>Solar</span>
+            </div>
+        </div>
+
+        {% endif %}
+    </div>
+</div>
+
+        </div><!-- end admin-tab-content -->
+    </main>
+</div><!-- end admin-shell -->
+<div class="admin-overlay" id="adminOverlay" onclick="toggleMobileSidebar()"></div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.getElementById('annForm')?.addEventListener('submit', function() {
+    const btn = document.getElementById('annSubmit');
+    btn.innerHTML = '<span class="ann-submit-inner"><i class="fas fa-spinner fa-spin"></i><span>Processing Neural Network...</span></span>';
+    btn.disabled = true;
+});
+
+// Animate confidence bar on load
+document.querySelectorAll('.ann-conf-bar-fill').forEach(el => {
+    const w = el.style.width;
+    el.style.width = '0';
+    setTimeout(() => { el.style.width = w; }, 400);
+});
+
+// Animate architecture nodes sequentially
+document.querySelectorAll('.ann-layer-nodes span').forEach((node, i) => {
+    node.style.animationDelay = (i * 0.1) + 's';
+});
+</script>
+{% endblock %}

@@ -1,0 +1,283 @@
+{% extends 'base.html' %}
+{% block title %}Temperature Forecast - EarthScape{% endblock %}
+{% block content %}
+{% set page_title = 'Temperature Forecast' %}
+{% include 'sidebar_user.html' %}
+
+<!-- ── PAGE HEADER ── -->
+<div class="tf-header reveal-on-scroll">
+    <div class="tf-header-left">
+        <div class="tf-eyebrow"><span class="tf-dot"></span>Linear Regression Model</div>
+        <h2 class="tf-title"><i class="fas fa-chart-line me-2"></i>Temperature Forecast</h2>
+        <p class="tf-subtitle">AI-powered future temperature prediction using Linear Regression — select a city and forecast period to begin</p>
+    </div>
+    <div class="tf-header-badges">
+        <div class="tf-badge tf-badge-blue"><i class="fas fa-chart-line me-1"></i>Linear Regression</div>
+        <div class="tf-badge tf-badge-teal"><i class="fas fa-bolt me-1"></i>Real-time</div>
+        <div class="tf-badge tf-badge-orange"><i class="fas fa-calendar-alt me-1"></i>Up to 365 Days</div>
+    </div>
+</div>
+
+<!-- ── MAIN LAYOUT ── -->
+<div class="tf-layout">
+
+    <!-- ── LEFT: FORM ── -->
+    <div class="tf-form-panel reveal-on-scroll">
+        <div class="tf-panel-header">
+            <div class="tf-panel-icon tf-icon-blue"><i class="fas fa-sliders-h"></i></div>
+            <div>
+                <div class="tf-panel-title">Forecast Parameters</div>
+                <div class="tf-panel-sub">Configure your prediction settings</div>
+            </div>
+        </div>
+
+        <form method="POST" id="tfForm">
+
+            <!-- City Selector -->
+            <div class="tf-field-label"><i class="fas fa-map-marker-alt"></i>Select City</div>
+            <div class="tf-city-grid">
+                {% for city in ['Karachi', 'Lahore', 'Islamabad', 'Quetta', 'Peshawar'] %}
+                <label class="tf-city-card">
+                    <input type="radio" name="location" value="{{ city }}"
+                           {% if result and result.location == city %}checked{% elif loop.first and not result %}checked{% endif %}>
+                    <div class="tf-city-inner">
+                        <span class="tf-city-emoji">
+                            {% if city == 'Karachi' %}🌊
+                            {% elif city == 'Lahore' %}🌿
+                            {% elif city == 'Islamabad' %}🏔️
+                            {% elif city == 'Quetta' %}🏜️
+                            {% else %}🌄{% endif %}
+                        </span>
+                        <span class="tf-city-name">{{ city }}</span>
+                    </div>
+                </label>
+                {% endfor %}
+            </div>
+
+            <!-- Days Slider -->
+            <div class="tf-field-label mt-3"><i class="fas fa-calendar-alt"></i>Prediction Period</div>
+            <div class="tf-days-card">
+                <div class="tf-days-display">
+                    <span class="tf-days-value" id="daysVal">{{ result.days if result else 30 }}</span>
+                    <span class="tf-days-unit">Days</span>
+                </div>
+                <input type="range" name="days" id="daysRange" class="tf-range"
+                       min="7" max="365" value="{{ result.days if result else 30 }}">
+                <div class="tf-range-labels">
+                    <span>7 days</span><span>1 month</span><span>6 months</span><span>1 year</span>
+                </div>
+            </div>
+
+            <button type="submit" class="tf-submit-btn" id="tfSubmit">
+                <span class="tf-submit-inner">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Generate Forecast</span>
+                </span>
+                <div class="tf-submit-shine"></div>
+            </button>
+        </form>
+
+        <!-- Info Cards -->
+        <div class="tf-info-cards">
+            <div class="tf-info-card tf-info-blue">
+                <i class="fas fa-brain"></i>
+                <div>
+                    <div class="tf-info-title">Linear Regression</div>
+                    <div class="tf-info-sub">Statistical trend modeling</div>
+                </div>
+            </div>
+            <div class="tf-info-card tf-info-green">
+                <i class="fas fa-database"></i>
+                <div>
+                    <div class="tf-info-title">10K+ Data Points</div>
+                    <div class="tf-info-sub">Historical climate records</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── RIGHT: RESULTS ── -->
+    <div class="tf-result-panel reveal-on-scroll">
+        {% if result %}
+
+        <!-- Stats Row -->
+        <div class="tf-stats-row">
+            <div class="tf-stat-chip tf-chip-blue">
+                <i class="fas fa-thermometer-half"></i>
+                <div>
+                    <div class="tf-chip-val">{{ result.current }}°C</div>
+                    <div class="tf-chip-lbl">Current Temp</div>
+                </div>
+            </div>
+            <div class="tf-stat-chip tf-chip-red">
+                <i class="fas fa-arrow-up"></i>
+                <div>
+                    <div class="tf-chip-val">{{ result.forecast[-1].temp }}°C</div>
+                    <div class="tf-chip-lbl">Day {{ result.days }} Forecast</div>
+                </div>
+            </div>
+            <div class="tf-stat-chip tf-chip-orange">
+                <i class="fas fa-chart-line"></i>
+                <div>
+                    {% set delta = (result.forecast[-1].temp - result.current) | round(1) %}
+                    <div class="tf-chip-val">+{{ delta }}°C</div>
+                    <div class="tf-chip-lbl">Projected Rise</div>
+                </div>
+            </div>
+            <div class="tf-stat-chip tf-chip-green">
+                <i class="fas fa-map-marker-alt"></i>
+                <div>
+                    <div class="tf-chip-val">{{ result.location }}</div>
+                    <div class="tf-chip-lbl">Location</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chart Card -->
+        <div class="tf-chart-card">
+            <div class="tf-chart-header">
+                <div class="tf-chart-header-left">
+                    <div class="tf-chart-icon"><i class="fas fa-chart-area"></i></div>
+                    <div>
+                        <div class="tf-chart-title">{{ result.location }} — {{ result.days }}-Day Temperature Forecast</div>
+                        <div class="tf-chart-sub">Linear Regression projection with trend analysis</div>
+                    </div>
+                </div>
+                <div class="tf-chart-legend">
+                    <span class="tf-legend-dot" style="background:#0d6f46"></span>Forecast
+                </div>
+            </div>
+            <div class="tf-chart-wrap">
+                <canvas id="forecastChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Forecast Timeline -->
+        <div class="tf-timeline-card">
+            <div class="tf-timeline-header">
+                <i class="fas fa-calendar-check me-2"></i>Forecast Milestones
+            </div>
+            <div class="tf-timeline-grid">
+                <div class="tf-timeline-item tf-tl-current">
+                    <div class="tf-tl-day">Now</div>
+                    <div class="tf-tl-temp">{{ result.current }}°C</div>
+                    <div class="tf-tl-label">Current</div>
+                </div>
+                {% for f in result.forecast %}
+                <div class="tf-timeline-item {% if f.temp > 35 %}tf-tl-hot{% elif f.temp > 30 %}tf-tl-warm{% else %}tf-tl-cool{% endif %}">
+                    <div class="tf-tl-day">Day {{ f.day }}</div>
+                    <div class="tf-tl-temp">{{ f.temp }}°C</div>
+                    <div class="tf-tl-label">
+                        {% if f.temp > 35 %}🔥 Hot
+                        {% elif f.temp > 30 %}☀️ Warm
+                        {% else %}🌤️ Mild{% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        {% else %}
+
+        <!-- Empty State -->
+        <div class="tf-empty">
+            <div class="tf-empty-orb"></div>
+            <div class="tf-empty-icon"><i class="fas fa-chart-line"></i></div>
+            <h5 class="tf-empty-title">Ready to Forecast</h5>
+            <p class="tf-empty-text">Select a city and prediction period on the left, then click Generate Forecast to see AI-powered temperature projections.</p>
+            <div class="tf-empty-cities">
+                <span>🌊 Karachi</span>
+                <span>🌿 Lahore</span>
+                <span>🏔️ Islamabad</span>
+                <span>🏜️ Quetta</span>
+                <span>🌄 Peshawar</span>
+            </div>
+        </div>
+
+        {% endif %}
+    </div>
+</div>
+
+        </div><!-- end admin-tab-content -->
+    </main>
+</div><!-- end admin-shell -->
+<div class="admin-overlay" id="adminOverlay" onclick="toggleMobileSidebar()"></div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Days range slider
+const range = document.getElementById('daysRange');
+const daysVal = document.getElementById('daysVal');
+if (range) {
+    range.addEventListener('input', () => { daysVal.textContent = range.value; });
+}
+
+// Submit loading state
+document.getElementById('tfForm')?.addEventListener('submit', function () {
+    const btn = document.getElementById('tfSubmit');
+    btn.innerHTML = '<span class="tf-submit-inner"><i class="fas fa-spinner fa-spin"></i><span>Generating...</span></span>';
+    btn.disabled = true;
+});
+
+{% if result %}
+// Chart
+const ctx = document.getElementById('forecastChart').getContext('2d');
+const labels = ['Current', {% for f in result.forecast %}'Day {{ f.day }}'{% if not loop.last %},{% endif %}{% endfor %}];
+const data   = [{{ result.current }}, {% for f in result.forecast %}{{ f.temp }}{% if not loop.last %},{% endif %}{% endfor %}];
+
+const gradFill = ctx.createLinearGradient(0, 0, 0, 280);
+gradFill.addColorStop(0, 'rgba(13,111,70,0.22)');
+gradFill.addColorStop(1, 'rgba(13,111,70,0.01)');
+
+new Chart(ctx, {
+    type: 'line',
+    data: {
+        labels,
+        datasets: [{
+            label: 'Temperature (°C)',
+            data,
+            borderColor: '#0d6f46',
+            backgroundColor: gradFill,
+            borderWidth: 3,
+            tension: 0.42,
+            fill: true,
+            pointRadius: 5,
+            pointBackgroundColor: '#fff',
+            pointBorderColor: '#0d6f46',
+            pointBorderWidth: 2.5,
+            pointHoverRadius: 7,
+            pointHoverBackgroundColor: '#0d6f46',
+            pointHoverBorderColor: '#fff',
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: { display: false },
+            tooltip: {
+                backgroundColor: 'rgba(6,35,24,0.92)',
+                titleColor: '#6ee7b7',
+                bodyColor: '#fff',
+                padding: 12,
+                cornerRadius: 12,
+                callbacks: { label: c => ` ${c.parsed.y}°C` }
+            }
+        },
+        scales: {
+            y: {
+                beginAtZero: false,
+                grid: { color: 'rgba(17,24,39,0.05)' },
+                ticks: { color: '#6b7280', font: { size: 11 }, callback: v => v + '°C' }
+            },
+            x: {
+                grid: { display: false },
+                ticks: { color: '#6b7280', font: { size: 11 } }
+            }
+        }
+    }
+});
+{% endif %}
+</script>
+{% endblock %}

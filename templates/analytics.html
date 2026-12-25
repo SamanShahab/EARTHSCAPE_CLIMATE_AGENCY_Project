@@ -1,0 +1,273 @@
+{% extends 'base.html' %}
+{% block title %}Analytics Panel - EarthScape{% endblock %}
+{% block content %}
+<div class="admin-shell" id="adminShell">
+
+    <!-- Sidebar -->
+    <aside class="admin-sidebar" id="adminSidebar">
+        <div class="admin-brand">
+            <div class="admin-avatar"><i class="fas fa-chart-bar"></i></div>
+            <div>
+                <div class="fw-bold text-white" style="font-size:0.95rem;">{{ session.name }}</div>
+                <div class="admin-role-badge">{{ session.role|capitalize }}</div>
+            </div>
+        </div>
+        <nav class="admin-nav">
+            <a href="{{ url_for('analytics') }}" class="admin-nav-item active">
+                <i class="fas fa-chart-bar"></i><span class="nav-label">Analytics</span>
+            </a>
+            <a href="{{ url_for('analysis') }}" class="admin-nav-item">
+                <i class="fas fa-chart-area"></i><span class="nav-label">Climate Analysis</span>
+            </a>
+            <a href="{{ url_for('anomaly_detection') }}" class="admin-nav-item">
+                <i class="fas fa-search"></i><span class="nav-label">Anomaly Detection</span>
+            </a>
+            <a href="{{ url_for('model_comparison') }}" class="admin-nav-item">
+                <i class="fas fa-chart-bar"></i><span class="nav-label">Model Comparison</span>
+            </a>
+            <a href="{{ url_for('historical_comparison') }}" class="admin-nav-item">
+                <i class="fas fa-history"></i><span class="nav-label">Historical Comparison</span>
+            </a>
+            <a href="{{ url_for('climate_map') }}" class="admin-nav-item">
+                <i class="fas fa-map"></i><span class="nav-label">Climate Risk Map</span>
+            </a>
+            <a href="{{ url_for('reports') }}" class="admin-nav-item">
+                <i class="fas fa-file-pdf"></i><span class="nav-label">Reports</span>
+            </a>
+        </nav>
+        <div class="admin-sidebar-footer">
+            {% if session.role == 'admin' %}
+            <a href="{{ url_for('admin') }}" class="admin-nav-item">
+                <i class="fas fa-shield-alt"></i><span class="nav-label">Admin Panel</span>
+            </a>
+            {% endif %}
+            <a href="{{ url_for('logout') }}" class="admin-nav-item text-danger-soft">
+                <i class="fas fa-sign-out-alt"></i><span class="nav-label">Logout</span>
+            </a>
+        </div>
+    </aside>
+
+    <!-- Main -->
+    <main class="admin-main">
+        <div class="admin-top-bar">
+            <button class="sidebar-toggle" id="mobileSidebarToggle" onclick="toggleMobileSidebar()">
+                <i class="fas fa-bars"></i>
+            </button>
+            <span class="fw-semibold text-muted" style="font-size:0.88rem;">Analytics Panel</span>
+            <div class="admin-top-spacer"></div>
+            <span class="badge bg-success rounded-pill px-3 py-2" style="font-size:0.75rem;">
+                <i class="fas fa-circle me-1" style="font-size:7px"></i>Live Data
+            </span>
+        </div>
+        <div class="admin-tab-content">
+        <div class="an-shell">
+
+            <!-- Header -->
+            <div class="an-header">
+                <div class="an-header-particles">
+                    <span class="an-p an-p1"></span><span class="an-p an-p2"></span>
+                    <span class="an-p an-p3"></span><span class="an-p an-p4"></span>
+                    <span class="an-p an-p5"></span><span class="an-p an-p6"></span>
+                </div>
+                <div class="an-header-inner">
+                    <div class="an-eyebrow"><span class="an-live-dot"></span>Live Analytics Workspace</div>
+                    <h2 class="an-title"><i class="fas fa-chart-bar me-2"></i>Analytics Panel</h2>
+                    <p class="an-subtitle">Deep-dive into climate data, model performance and trend analysis</p>
+                    <div class="an-badges">
+                        <span class="an-badge"><i class="fas fa-brain me-1"></i>{{ stats.total_predictions }} Predictions</span>
+                        <span class="an-badge"><i class="fas fa-bell me-1"></i>{{ stats.total_alerts }} Alerts</span>
+                        <span class="an-badge"><i class="fas fa-database me-1"></i>{{ stats.datasets }} Datasets</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stat Cards -->
+            <div class="an-stats-grid">
+                <div class="an-stat-card an-sc-green an-fade-up" style="--d:0ms">
+                    <div class="an-stat-glow"></div>
+                    <div class="an-stat-icon"><i class="fas fa-brain"></i></div>
+                    <div class="an-stat-val">{{ stats.total_predictions }}</div>
+                    <div class="an-stat-lbl">Total Predictions</div>
+                    <div class="an-stat-trend"><i class="fas fa-arrow-up"></i> AI Powered</div>
+                </div>
+                <div class="an-stat-card an-sc-amber an-fade-up" style="--d:80ms">
+                    <div class="an-stat-glow"></div>
+                    <div class="an-stat-icon"><i class="fas fa-bell"></i></div>
+                    <div class="an-stat-val">{{ stats.total_alerts }}</div>
+                    <div class="an-stat-lbl">Active Alerts</div>
+                    <div class="an-stat-trend"><i class="fas fa-shield-alt"></i> Monitored</div>
+                </div>
+                <div class="an-stat-card an-sc-teal an-fade-up" style="--d:160ms">
+                    <div class="an-stat-glow"></div>
+                    <div class="an-stat-icon"><i class="fas fa-database"></i></div>
+                    <div class="an-stat-val">{{ stats.datasets }}</div>
+                    <div class="an-stat-lbl">Datasets</div>
+                    <div class="an-stat-trend"><i class="fas fa-cloud-upload-alt"></i> Uploaded</div>
+                </div>
+                <div class="an-stat-card an-sc-purple an-fade-up" style="--d:240ms">
+                    <div class="an-stat-glow"></div>
+                    <div class="an-stat-icon"><i class="fas fa-exclamation-triangle"></i></div>
+                    <div class="an-stat-val">{{ stats.anomalies }}</div>
+                    <div class="an-stat-lbl">Anomalies Detected</div>
+                    <div class="an-stat-trend"><i class="fas fa-search"></i> Scanned</div>
+                </div>
+            </div>
+
+            <!-- Charts Row 1 -->
+            <div class="an-charts-row an-fade-up" style="--d:100ms">
+                <div class="an-chart-panel an-chart-wide">
+                    <div class="an-chart-header">
+                        <div class="an-chart-icon an-ci-green"><i class="fas fa-chart-line"></i></div>
+                        <div>
+                            <div class="an-chart-title">Temperature Trend</div>
+                            <div class="an-chart-sub">2016 – 2025 average °C</div>
+                        </div>
+                        <span class="an-chart-badge">10 Years</span>
+                    </div>
+                    <canvas id="tempTrendChart" height="110"></canvas>
+                </div>
+                <div class="an-chart-panel an-chart-narrow">
+                    <div class="an-chart-header">
+                        <div class="an-chart-icon an-ci-blue"><i class="fas fa-chart-pie"></i></div>
+                        <div>
+                            <div class="an-chart-title">Risk Distribution</div>
+                            <div class="an-chart-sub">Prediction breakdown</div>
+                        </div>
+                    </div>
+                    <div class="an-donut-wrap">
+                        <canvas id="riskPieChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Row 2 -->
+            <div class="an-charts-row an-fade-up" style="--d:180ms">
+                <div class="an-chart-panel">
+                    <div class="an-chart-header">
+                        <div class="an-chart-icon an-ci-green"><i class="fas fa-robot"></i></div>
+                        <div>
+                            <div class="an-chart-title">AI Model Accuracy</div>
+                            <div class="an-chart-sub">Comparative performance</div>
+                        </div>
+                        <span class="an-chart-badge an-badge-green">Live</span>
+                    </div>
+                    <canvas id="modelBarChart" height="160"></canvas>
+                </div>
+                <div class="an-chart-panel">
+                    <div class="an-chart-header">
+                        <div class="an-chart-icon an-ci-amber"><i class="fas fa-smog"></i></div>
+                        <div>
+                            <div class="an-chart-title">CO₂ Levels Trend</div>
+                            <div class="an-chart-sub">Parts per million (ppm)</div>
+                        </div>
+                        <span class="an-chart-badge an-badge-amber">Rising</span>
+                    </div>
+                    <canvas id="co2Chart" height="160"></canvas>
+                </div>
+            </div>
+
+            <!-- Quick Tools -->
+            <div class="an-tools-section an-fade-up" style="--d:260ms">
+                <div class="an-tools-header">
+                    <div class="an-tools-title"><i class="fas fa-rocket me-2"></i>Analytics Tools</div>
+                    <div class="an-tools-sub">Jump to any analysis module</div>
+                </div>
+                <div class="an-tools-grid">
+                    {% for route, icon, label, desc in [
+                        ('analysis',            'fas fa-chart-area',       'Climate Analysis',      'Trends & patterns'),
+                        ('anomaly_detection',   'fas fa-search',           'Anomaly Detection',     'Outlier scanning'),
+                        ('model_comparison',    'fas fa-chart-bar',        'Model Comparison',      'AI benchmarks'),
+                        ('historical_comparison','fas fa-history',         'Historical Compare',    'Year-over-year'),
+                        ('climate_map',         'fas fa-map',              'Climate Risk Map',      'Geo visualization'),
+                        ('reports',             'fas fa-file-pdf',         'Generate Reports',      'PDF export'),
+                    ] %}
+                    <a href="{{ url_for(route) }}" class="an-tool-card">
+                        <div class="an-tool-shine"></div>
+                        <div class="an-tool-icon"><i class="{{ icon }}"></i></div>
+                        <div class="an-tool-label">{{ label }}</div>
+                        <div class="an-tool-desc">{{ desc }}</div>
+                        <div class="an-tool-arrow"><i class="fas fa-arrow-right"></i></div>
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+
+        </div><!-- end an-shell -->
+        </div><!-- end admin-tab-content -->
+    </main>
+</div><!-- end admin-shell -->
+<div class="admin-overlay" id="adminOverlay" onclick="toggleMobileSidebar()"></div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Temperature Trend
+new Chart(document.getElementById('tempTrendChart').getContext('2d'), {
+    type: 'line',
+    data: {
+        labels: ['2016','2017','2018','2019','2020','2021','2022','2023','2024','2025'],
+        datasets: [{
+            label: 'Avg Temp (°C)',
+            data: [28.1, 28.4, 28.7, 29.1, 29.5, 29.8, 30.2, 30.6, 31.0, 31.4],
+            borderColor: '#0d6f46', backgroundColor: 'rgba(13,111,70,0.1)',
+            borderWidth: 3, tension: 0.38, fill: true, pointRadius: 4, pointBackgroundColor: '#0d6f46'
+        }]
+    },
+    options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: false }, x: { grid: { display: false } } } }
+});
+
+// Risk Pie
+new Chart(document.getElementById('riskPieChart').getContext('2d'), {
+    type: 'doughnut',
+    data: {
+        labels: ['High Risk', 'Medium Risk', 'Low Risk'],
+        datasets: [{ data: [28, 45, 27], backgroundColor: ['#dc3545','#ffc107','#198754'], borderWidth: 0 }]
+    },
+    options: { responsive: true, plugins: { legend: { position: 'bottom' } }, cutout: '65%' }
+});
+
+// Model Bar
+new Chart(document.getElementById('modelBarChart').getContext('2d'), {
+    type: 'bar',
+    data: {
+        labels: ['ANN', 'Random Forest', 'Decision Tree', 'KNN', 'Naive Bayes'],
+        datasets: [{
+            label: 'Accuracy %',
+            data: [95.1, 94.2, 89.5, 86.7, 82.3],
+            backgroundColor: ['#0d6f46','#198754','#0dcaf0','#ffc107','#6c757d'],
+            borderRadius: 8
+        }]
+    },
+    options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { min: 75, max: 100 }, x: { grid: { display: false } } } }
+});
+
+// CO2 Chart
+new Chart(document.getElementById('co2Chart').getContext('2d'), {
+    type: 'line',
+    data: {
+        labels: ['2016','2017','2018','2019','2020','2021','2022','2023','2024','2025'],
+        datasets: [{
+            label: 'CO₂ (ppm)',
+            data: [404, 407, 410, 412, 414, 417, 420, 423, 426, 428],
+            borderColor: '#ffc107', backgroundColor: 'rgba(255,193,7,0.1)',
+            borderWidth: 3, tension: 0.38, fill: true, pointRadius: 4, pointBackgroundColor: '#ffc107'
+        }]
+    },
+    options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: false }, x: { grid: { display: false } } } }
+});
+
+function toggleMobileSidebar() {
+    document.querySelector('.admin-shell').classList.toggle('sidebar-open');
+    document.getElementById('adminOverlay').classList.toggle('active');
+}
+
+// Sidebar collapse (navbar toggle)
+const sidebarToggle = document.getElementById('sidebarToggle');
+const adminSidebar = document.getElementById('adminSidebar');
+const adminShell = document.getElementById('adminShell');
+if (sidebarToggle && adminSidebar) {
+    const collapsed = localStorage.getItem('sidebarCollapsed') === 'true';
+    if (collapsed) { adminSidebar.classList.add('collapsed'); adminShell.classList.add('sidebar-collapsed'); sidebarToggle.classList.add('active'); }
+}
+</script>
+{% endblock %}

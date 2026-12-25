@@ -1,0 +1,290 @@
+{% extends 'base.html' %}
+{% block title %}Upload Dataset - EarthScape{% endblock %}
+{% block content %}
+{% set page_title = 'Upload Dataset' %}
+{% if session.role == 'user' %}{% include 'sidebar_user.html' %}{% else %}{% include 'sidebar_analytics.html' %}{% endif %}
+
+<div class="up-shell">
+
+    <!-- Header -->
+    <div class="up-header up-fade-up" style="--d:0ms">
+        <div class="up-header-particles">
+            <span class="up-p up-p1"></span><span class="up-p up-p2"></span>
+            <span class="up-p up-p3"></span><span class="up-p up-p4"></span>
+            <span class="up-p up-p5"></span><span class="up-p up-p6"></span>
+        </div>
+        <div class="up-header-inner">
+            <div class="up-eyebrow"><span class="up-live-dot"></span>Data Pipeline</div>
+            <h2 class="up-title"><i class="fas fa-cloud-upload-alt me-2"></i>Upload Climate Dataset</h2>
+            <p class="up-subtitle">Upload Excel or CSV climate datasets for analysis, validation and quality scoring</p>
+            <div class="up-badges">
+                <span class="up-badge"><i class="fas fa-file-excel me-1"></i>.xlsx</span>
+                <span class="up-badge"><i class="fas fa-file-csv me-1"></i>.csv</span>
+                <span class="up-badge"><i class="fas fa-shield-alt me-1"></i>Auto Validated</span>
+                <span class="up-badge"><i class="fas fa-chart-pie me-1"></i>Quality Report</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for cat, msg in messages %}
+        <div class="up-flash up-flash-{{ cat }} up-fade-up" style="--d:40ms">
+            <i class="fas fa-{% if cat == 'success' %}check-circle{% else %}exclamation-circle{% endif %} me-2"></i>{{ msg }}
+        </div>
+        {% endfor %}
+    {% endwith %}
+
+    <!-- Main Layout -->
+    <div class="up-layout">
+
+        <!-- Left: Upload Form + Required Columns -->
+        <div class="up-left">
+
+            <!-- Upload Panel -->
+            <div class="up-panel up-fade-up" style="--d:80ms">
+                <div class="up-panel-header">
+                    <div class="up-panel-icon up-icon-green"><i class="fas fa-cloud-upload-alt"></i></div>
+                    <div>
+                        <div class="up-panel-title">Upload Dataset</div>
+                        <div class="up-panel-sub">Drag &amp; drop or click to browse</div>
+                    </div>
+                </div>
+
+                <form method="POST" enctype="multipart/form-data" id="upForm">
+
+                    <!-- Drop Zone -->
+                    <div class="up-dropzone" id="upDropzone" onclick="document.getElementById('upFileInput').click()">
+                        <div class="up-dz-orb"></div>
+                        <div class="up-dz-icon" id="upDzIcon"><i class="fas fa-cloud-upload-alt"></i></div>
+                        <div class="up-dz-title" id="upDzTitle">Drag &amp; Drop your file here</div>
+                        <div class="up-dz-sub" id="upDzSub">Supports .xlsx and .csv &mdash; max 50MB</div>
+                        <div class="up-dz-btn">Browse File</div>
+                        <input type="file" name="dataset" id="upFileInput" accept=".xlsx,.csv" required style="display:none">
+                    </div>
+
+                    <!-- File Preview (shown after selection) -->
+                    <div class="up-file-preview" id="upFilePreview" style="display:none">
+                        <div class="up-fp-icon"><i class="fas fa-file-alt"></i></div>
+                        <div class="up-fp-info">
+                            <div class="up-fp-name" id="upFpName">—</div>
+                            <div class="up-fp-size" id="upFpSize">—</div>
+                        </div>
+                        <button type="button" class="up-fp-remove" onclick="clearFile()"><i class="fas fa-times"></i></button>
+                    </div>
+
+                    <button type="submit" class="up-submit-btn" id="upSubmitBtn">
+                        <span class="up-btn-shine"></span>
+                        <i class="fas fa-upload me-2"></i>Upload &amp; Validate
+                    </button>
+                </form>
+            </div>
+
+            <!-- Required Columns Panel -->
+            <div class="up-panel up-fade-up" style="--d:140ms">
+                <div class="up-panel-header">
+                    <div class="up-panel-icon up-icon-blue"><i class="fas fa-columns"></i></div>
+                    <div>
+                        <div class="up-panel-title">Required Columns</div>
+                        <div class="up-panel-sub">Dataset must contain these fields</div>
+                    </div>
+                </div>
+                <div class="up-cols-grid">
+                    {% for col, icon in [
+                        ('Date','fas fa-calendar-alt'),
+                        ('Location','fas fa-map-marker-alt'),
+                        ('Temperature','fas fa-thermometer-half'),
+                        ('Humidity','fas fa-tint'),
+                        ('Rainfall','fas fa-cloud-rain'),
+                        ('Wind Speed','fas fa-wind'),
+                        ('Pressure','fas fa-tachometer-alt'),
+                        ('CO2','fas fa-smog'),
+                        ('Climate Risk','fas fa-exclamation-triangle')
+                    ] %}
+                    <div class="up-col-chip">
+                        <i class="{{ icon }}"></i>
+                        <span>{{ col }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Right: Quality Report or Empty State -->
+        <div class="up-right up-fade-up" style="--d:160ms">
+            {% if quality %}
+            <div class="up-panel up-quality-panel">
+                <div class="up-panel-header">
+                    <div class="up-panel-icon up-icon-green"><i class="fas fa-chart-pie"></i></div>
+                    <div>
+                        <div class="up-panel-title">Quality Report</div>
+                        <div class="up-panel-sub">{{ filename }}</div>
+                    </div>
+                    <span class="up-quality-badge {% if quality.score >= 80 %}up-qb-good{% elif quality.score >= 60 %}up-qb-medium{% else %}up-qb-poor{% endif %}">
+                        {% if quality.score >= 80 %}Excellent{% elif quality.score >= 60 %}Good{% else %}Needs Cleaning{% endif %}
+                    </span>
+                </div>
+
+                <!-- Score Ring -->
+                <div class="up-score-wrap">
+                    <div class="up-score-ring">
+                        <svg viewBox="0 0 120 120" class="up-ring-svg">
+                            <circle cx="60" cy="60" r="50" class="up-ring-bg"/>
+                            <circle cx="60" cy="60" r="50" class="up-ring-fill"
+                                style="stroke-dasharray: {{ (quality.score / 100 * 314) | round(1) }} 314;"/>
+                        </svg>
+                        <div class="up-score-inner">
+                            <div class="up-score-val">{{ quality.score }}%</div>
+                            <div class="up-score-lbl">Quality</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Metric Cards -->
+                <div class="up-metrics-grid">
+                    <div class="up-metric-card up-mc-blue">
+                        <div class="up-mc-icon"><i class="fas fa-table"></i></div>
+                        <div class="up-mc-val">{{ quality.rows }}</div>
+                        <div class="up-mc-lbl">Total Rows</div>
+                    </div>
+                    <div class="up-metric-card up-mc-green">
+                        <div class="up-mc-icon"><i class="fas fa-check-circle"></i></div>
+                        <div class="up-mc-val">{{ quality.valid_pct }}%</div>
+                        <div class="up-mc-lbl">Valid</div>
+                    </div>
+                    <div class="up-metric-card up-mc-amber">
+                        <div class="up-mc-icon"><i class="fas fa-exclamation-circle"></i></div>
+                        <div class="up-mc-val">{{ quality.missing_pct }}%</div>
+                        <div class="up-mc-lbl">Missing</div>
+                    </div>
+                    <div class="up-metric-card up-mc-red">
+                        <div class="up-mc-icon"><i class="fas fa-copy"></i></div>
+                        <div class="up-mc-val">{{ quality.duplicates_pct }}%</div>
+                        <div class="up-mc-lbl">Duplicates</div>
+                    </div>
+                </div>
+
+                <!-- Quality Bars -->
+                <div class="up-quality-bars">
+                    <div class="up-qbar-row">
+                        <span class="up-qbar-lbl">Valid Data</span>
+                        <div class="up-qbar-wrap"><div class="up-qbar up-qbar-green" style="width:{{ quality.valid_pct }}%"></div></div>
+                        <span class="up-qbar-pct">{{ quality.valid_pct }}%</span>
+                    </div>
+                    <div class="up-qbar-row">
+                        <span class="up-qbar-lbl">Missing</span>
+                        <div class="up-qbar-wrap"><div class="up-qbar up-qbar-amber" style="width:{{ quality.missing_pct }}%"></div></div>
+                        <span class="up-qbar-pct">{{ quality.missing_pct }}%</span>
+                    </div>
+                    <div class="up-qbar-row">
+                        <span class="up-qbar-lbl">Duplicates</span>
+                        <div class="up-qbar-wrap"><div class="up-qbar up-qbar-red" style="width:{{ quality.duplicates_pct }}%"></div></div>
+                        <span class="up-qbar-pct">{{ quality.duplicates_pct }}%</span>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="up-action-row">
+                    <a href="{{ url_for('data_cleaning', filename=filename) }}" class="up-action-btn up-ab-green">
+                        <i class="fas fa-broom me-2"></i>Clean Dataset
+                    </a>
+                    <a href="{{ url_for('analysis') }}" class="up-action-btn up-ab-outline">
+                        <i class="fas fa-chart-line me-2"></i>Analyze
+                    </a>
+                </div>
+            </div>
+
+            {% else %}
+
+            <!-- Empty State -->
+            <div class="up-panel up-empty-panel">
+                <div class="up-empty-orb"></div>
+                <div class="up-empty-icon"><i class="fas fa-file-upload"></i></div>
+                <div class="up-empty-title">No Dataset Uploaded</div>
+                <p class="up-empty-text">Upload an Excel or CSV file to get an instant quality report with validation, missing value analysis and duplicate detection.</p>
+                <div class="up-empty-steps">
+                    <div class="up-step">
+                        <div class="up-step-num">1</div>
+                        <div class="up-step-text">Select your .xlsx or .csv file</div>
+                    </div>
+                    <div class="up-step-arrow"><i class="fas fa-arrow-right"></i></div>
+                    <div class="up-step">
+                        <div class="up-step-num">2</div>
+                        <div class="up-step-text">Click Upload &amp; Validate</div>
+                    </div>
+                    <div class="up-step-arrow"><i class="fas fa-arrow-right"></i></div>
+                    <div class="up-step">
+                        <div class="up-step-num">3</div>
+                        <div class="up-step-text">View quality report</div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+</div>
+
+        </div><!-- end admin-tab-content -->
+    </main>
+</div><!-- end admin-shell -->
+<div class="admin-overlay" id="adminOverlay" onclick="toggleMobileSidebar()"></div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Drag & Drop
+const dropzone  = document.getElementById('upDropzone');
+const fileInput = document.getElementById('upFileInput');
+
+dropzone.addEventListener('dragover',  e => { e.preventDefault(); dropzone.classList.add('up-dz-over'); });
+dropzone.addEventListener('dragleave', () => dropzone.classList.remove('up-dz-over'));
+dropzone.addEventListener('drop', e => {
+    e.preventDefault();
+    dropzone.classList.remove('up-dz-over');
+    const file = e.dataTransfer.files[0];
+    if (file) setFile(file);
+});
+
+fileInput.addEventListener('change', () => {
+    if (fileInput.files[0]) setFile(fileInput.files[0]);
+});
+
+function setFile(file) {
+    const allowed = ['.xlsx', '.csv'];
+    const ext = '.' + file.name.split('.').pop().toLowerCase();
+    if (!allowed.includes(ext)) { alert('Only .xlsx and .csv files are allowed.'); return; }
+
+    // Transfer to real input if drag-dropped
+    if (fileInput.files.length === 0) {
+        const dt = new DataTransfer();
+        dt.items.add(file);
+        fileInput.files = dt.files;
+    }
+
+    document.getElementById('upFpName').textContent = file.name;
+    document.getElementById('upFpSize').textContent = (file.size / 1024).toFixed(1) + ' KB';
+    document.getElementById('upDropzone').style.display  = 'none';
+    document.getElementById('upFilePreview').style.display = 'flex';
+}
+
+function clearFile() {
+    fileInput.value = '';
+    document.getElementById('upDropzone').style.display  = 'flex';
+    document.getElementById('upFilePreview').style.display = 'none';
+}
+
+// Submit loading state
+document.getElementById('upForm').addEventListener('submit', () => {
+    const btn = document.getElementById('upSubmitBtn');
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Uploading...';
+    btn.disabled = true;
+});
+
+// Sidebar toggle
+function toggleMobileSidebar() {
+    document.querySelector('.admin-shell').classList.toggle('sidebar-open');
+    document.getElementById('adminOverlay').classList.toggle('active');
+}
+</script>
+{% endblock %}

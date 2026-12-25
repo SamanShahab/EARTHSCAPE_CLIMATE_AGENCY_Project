@@ -1,0 +1,258 @@
+{% extends 'base.html' %}
+{% block title %}What-If Simulator - EarthScape{% endblock %}
+{% block content %}
+{% set page_title = 'What-If Simulator' %}
+{% include 'sidebar_user.html' %}
+
+<!-- ── PAGE HEADER ── -->
+<div class="wi-header reveal-on-scroll">
+    <div class="wi-header-bg"></div>
+    <div class="wi-header-particles">
+        <span></span><span></span><span></span><span></span><span></span><span></span>
+    </div>
+    <div class="wi-header-left">
+        <div class="wi-eyebrow"><span class="wi-dot"></span>Scenario Engine</div>
+        <h2 class="wi-title"><i class="fas fa-flask me-2"></i>What-If Climate Simulator</h2>
+        <p class="wi-subtitle">Simulate climate scenarios — explore what happens when CO₂ rises, rainfall drops, or temperature spikes</p>
+    </div>
+    <div class="wi-header-badges">
+        <div class="wi-badge wi-badge-green"><i class="fas fa-play me-1"></i>Live Simulation</div>
+        <div class="wi-badge wi-badge-teal"><i class="fas fa-sliders-h me-1"></i>3 Parameters</div>
+        <div class="wi-badge wi-badge-amber"><i class="fas fa-chart-line me-1"></i>Risk Forecast</div>
+    </div>
+</div>
+
+<!-- ── MAIN LAYOUT ── -->
+<div class="wi-layout">
+
+    <!-- ── LEFT: FORM ── -->
+    <div class="wi-form-panel reveal-on-scroll">
+        <div class="wi-panel-header">
+            <div class="wi-panel-icon"><i class="fas fa-sliders-h"></i></div>
+            <div>
+                <div class="wi-panel-title">Scenario Parameters</div>
+                <div class="wi-panel-sub">Set current & what-if values to simulate</div>
+            </div>
+        </div>
+
+        <form method="POST" id="wiForm">
+
+            <!-- Current Values -->
+            <div class="wi-section-label">
+                <div class="wi-sl-dot wi-sl-current"></div>
+                Current Values
+            </div>
+            <div class="wi-params-grid">
+                {% for param, label, unit, val, icon, cls in [
+                    ('co2',         'CO₂ Level',   'ppm', '430', 'fas fa-smog',             'wi-f-orange'),
+                    ('temperature', 'Temperature', '°C',  '31',  'fas fa-thermometer-half', 'wi-f-red'),
+                    ('rainfall',    'Rainfall',    'mm',  '42',  'fas fa-cloud-rain',       'wi-f-blue'),
+                ] %}
+                <div class="wi-field {{ cls }}">
+                    <div class="wi-field-label">
+                        <i class="{{ icon }}"></i>{{ label }}
+                        <span class="wi-field-unit">{{ unit }}</span>
+                    </div>
+                    <input type="number" step="0.1" name="current_{{ param }}"
+                           class="wi-input wi-input-current" value="{{ val }}" required>
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Arrow Divider -->
+            <div class="wi-arrow-divider">
+                <div class="wi-ad-line"></div>
+                <div class="wi-ad-icon"><i class="fas fa-arrow-down"></i></div>
+                <div class="wi-ad-text">What if these change to…</div>
+                <div class="wi-ad-line"></div>
+            </div>
+
+            <!-- What-If Values -->
+            <div class="wi-section-label">
+                <div class="wi-sl-dot wi-sl-whatif"></div>
+                What-If Values
+            </div>
+            <div class="wi-params-grid">
+                {% for param, label, unit, val, icon, cls in [
+                    ('co2',         'CO₂ Level',   'ppm', '500', 'fas fa-smog',             'wi-f-orange'),
+                    ('temperature', 'Temperature', '°C',  '35',  'fas fa-thermometer-half', 'wi-f-red'),
+                    ('rainfall',    'Rainfall',    'mm',  '30',  'fas fa-cloud-rain',       'wi-f-blue'),
+                ] %}
+                <div class="wi-field {{ cls }}">
+                    <div class="wi-field-label">
+                        <i class="{{ icon }}"></i>{{ label }}
+                        <span class="wi-field-unit">{{ unit }}</span>
+                    </div>
+                    <input type="number" step="0.1" name="whatif_{{ param }}"
+                           class="wi-input wi-input-whatif" value="{{ val }}" required>
+                </div>
+                {% endfor %}
+            </div>
+
+            <button type="submit" class="wi-submit-btn" id="wiSubmit">
+                <span class="wi-submit-inner">
+                    <i class="fas fa-play"></i>
+                    <span>Run Simulation</span>
+                </span>
+                <div class="wi-submit-shine"></div>
+            </button>
+        </form>
+
+        <!-- Example Scenarios -->
+        <div class="wi-examples-card">
+            <div class="wi-examples-label"><i class="fas fa-lightbulb me-1"></i>Example Scenarios</div>
+            <div class="wi-examples-list">
+                <div class="wi-example-item">
+                    <span class="wi-ex-emoji">🌡️</span>
+                    <span>CO₂ rises from 430 → 500 ppm</span>
+                </div>
+                <div class="wi-example-item">
+                    <span class="wi-ex-emoji">🌧️</span>
+                    <span>Rainfall drops from 42 → 10 mm</span>
+                </div>
+                <div class="wi-example-item">
+                    <span class="wi-ex-emoji">🔥</span>
+                    <span>Temperature spikes from 31 → 42°C</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── RIGHT: RESULTS ── -->
+    <div class="wi-result-panel reveal-on-scroll">
+        {% if result %}
+
+        <!-- Risk Transition -->
+        <div class="wi-risk-transition">
+            <div class="wi-rt-glow"></div>
+            <div class="wi-rt-content">
+                <div class="wi-rt-label">Risk Transition</div>
+                <div class="wi-rt-row">
+                    <div class="wi-rt-side">
+                        <div class="wi-rt-tag">Current</div>
+                        <div class="wi-risk-pill wi-rp-{{ result.current_risk|lower }}">
+                            {% if result.current_risk|lower == 'high' %}<i class="fas fa-exclamation-triangle"></i>
+                            {% elif result.current_risk|lower == 'medium' %}<i class="fas fa-exclamation-circle"></i>
+                            {% else %}<i class="fas fa-check-circle"></i>{% endif %}
+                            {{ result.current_risk }}
+                        </div>
+                    </div>
+                    <div class="wi-rt-arrow">
+                        <div class="wi-arrow-track">
+                            <div class="wi-arrow-dot"></div>
+                            <div class="wi-arrow-dot"></div>
+                            <div class="wi-arrow-dot"></div>
+                        </div>
+                        <i class="fas fa-chevron-right wi-arrow-icon"></i>
+                    </div>
+                    <div class="wi-rt-side">
+                        <div class="wi-rt-tag">Predicted</div>
+                        <div class="wi-risk-pill wi-rp-{{ result.new_risk|lower }} wi-rp-animated">
+                            {% if result.new_risk|lower == 'high' %}<i class="fas fa-exclamation-triangle"></i>
+                            {% elif result.new_risk|lower == 'medium' %}<i class="fas fa-exclamation-circle"></i>
+                            {% else %}<i class="fas fa-check-circle"></i>{% endif %}
+                            {{ result.new_risk }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Impact Cards -->
+        <div class="wi-impacts-grid">
+            <div class="wi-impact-card wi-ic-temp">
+                <div class="wi-ic-icon"><i class="fas fa-thermometer-half"></i></div>
+                <div class="wi-ic-val">{{ result.temp_impact }}</div>
+                <div class="wi-ic-lbl">Temperature Impact</div>
+            </div>
+            <div class="wi-impact-card wi-ic-co2">
+                <div class="wi-ic-icon"><i class="fas fa-smog"></i></div>
+                <div class="wi-ic-val">{{ result.co2_change }} ppm</div>
+                <div class="wi-ic-lbl">CO₂ Change</div>
+            </div>
+            <div class="wi-impact-card wi-ic-drought">
+                <div class="wi-ic-icon"><i class="fas fa-sun"></i></div>
+                <div class="wi-ic-val">{{ result.drought_risk_change }}</div>
+                <div class="wi-ic-lbl">Drought Risk</div>
+            </div>
+            <div class="wi-impact-card wi-ic-flood">
+                <div class="wi-ic-icon"><i class="fas fa-water"></i></div>
+                <div class="wi-ic-val">{{ result.flood_risk_change }}</div>
+                <div class="wi-ic-lbl">Flood Risk</div>
+            </div>
+        </div>
+
+        <!-- Parameter Delta -->
+        <div class="wi-delta-card">
+            <div class="wi-delta-header">
+                <div class="wi-delta-icon"><i class="fas fa-exchange-alt"></i></div>
+                <div>
+                    <div class="wi-delta-title">Parameter Changes</div>
+                    <div class="wi-delta-sub">Current vs What-If scenario delta</div>
+                </div>
+            </div>
+            <div class="wi-delta-list">
+                {% for param, label, unit, icon in [
+                    ('co2',         'CO₂ Level',   'ppm', 'fas fa-smog'),
+                    ('temperature', 'Temperature', '°C',  'fas fa-thermometer-half'),
+                    ('rainfall',    'Rainfall',    'mm',  'fas fa-cloud-rain'),
+                ] %}
+                {% set cur = request.form.get('current_' ~ param, 0)|float %}
+                {% set wif = request.form.get('whatif_'  ~ param, 0)|float %}
+                {% set dlt = wif - cur %}
+                {% set pct = ((dlt / cur) * 100)|round(1) if cur != 0 else 0 %}
+                <div class="wi-delta-row" style="animation-delay: {{ loop.index0 * 0.1 }}s">
+                    <div class="wi-dr-icon"><i class="{{ icon }}"></i></div>
+                    <div class="wi-dr-info">
+                        <div class="wi-dr-name">{{ label }}</div>
+                        <div class="wi-dr-vals">{{ cur }} → {{ wif }} {{ unit }}</div>
+                    </div>
+                    <div class="wi-dr-delta {{ 'wi-dd-up' if dlt > 0 else ('wi-dd-down' if dlt < 0 else 'wi-dd-neu') }}">
+                        {% if dlt > 0 %}<i class="fas fa-arrow-up"></i>+{{ dlt|round(1) }}
+                        {% elif dlt < 0 %}<i class="fas fa-arrow-down"></i>{{ dlt|round(1) }}
+                        {% else %}<i class="fas fa-minus"></i>0{% endif %}
+                        <span class="wi-dd-pct">({{ '+' if pct > 0 else '' }}{{ pct }}%)</span>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        {% else %}
+
+        <!-- Empty State -->
+        <div class="wi-empty">
+            <div class="wi-empty-rings">
+                <span></span><span></span><span></span>
+            </div>
+            <div class="wi-empty-icon">
+                <i class="fas fa-flask"></i>
+            </div>
+            <h5 class="wi-empty-title">Simulator Ready</h5>
+            <p class="wi-empty-text">Set current and what-if values on the left to simulate climate scenarios and see the predicted risk impact.</p>
+            <div class="wi-empty-scenarios">
+                <span>🌡️ CO₂ Spike</span>
+                <span>🌧️ Rainfall Drop</span>
+                <span>🔥 Heat Surge</span>
+            </div>
+        </div>
+
+        {% endif %}
+    </div>
+</div>
+
+        </div><!-- end admin-tab-content -->
+    </main>
+</div><!-- end admin-shell -->
+<div class="admin-overlay" id="adminOverlay" onclick="toggleMobileSidebar()"></div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.getElementById('wiForm')?.addEventListener('submit', function() {
+    const btn = document.getElementById('wiSubmit');
+    btn.innerHTML = '<span class="wi-submit-inner"><i class="fas fa-spinner fa-spin"></i><span>Simulating...</span></span>';
+    btn.disabled = true;
+});
+</script>
+{% endblock %}
