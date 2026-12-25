@@ -140,6 +140,50 @@ select:focus, input:focus, textarea:focus { border-color: var(--es-cyan) !import
 .footer { background: #0d181c; border-top-color: var(--es-line); color: var(--es-muted); }
 .footer-col-title, .footer-logo { color: var(--es-white); font-family: var(--es-mono); }
 
+/* Landing page algorithm index and complete footer layout. */
+.algo-tiles-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .75rem; }
+.algo-tile { display: grid; grid-template-columns: 38px minmax(0, 1fr); grid-template-rows: 1fr auto; align-items: center; gap: .65rem .75rem; min-width: 0; min-height: 118px; padding: .9rem; text-decoration: none; }
+.algo-tile-icon { display: grid; place-items: center; grid-row: 1; width: 38px; height: 38px; border: 1px solid rgba(93,224,207,.25); color: var(--es-cyan) !important; background: rgba(93,224,207,.1) !important; font-size: .95rem; }
+.algo-tile-body { grid-column: 2; grid-row: 1; min-width: 0; }
+.algo-tile-name { color: var(--es-white) !important; font: 600 .78rem var(--es-mono); overflow-wrap: anywhere; }
+.algo-tile-use { margin-top: .2rem; color: var(--es-muted) !important; font-size: .68rem; line-height: 1.4; }
+.algo-tile-tag { grid-column: 1 / -1; justify-self: start; max-width: 100%; padding: .24rem .4rem; border: 1px solid var(--es-line); color: #b9d1cc !important; background: rgba(93,224,207,.07) !important; font-size: .56rem; line-height: 1.25; white-space: normal; }
+.algo-tile:hover .algo-tile-icon { color: var(--es-cyan) !important; background: rgba(93,224,207,.16) !important; }
+.algo-color-success { border-top-color: #6be0b7 !important; }
+.algo-color-info, .algo-color-blue { border-top-color: #73c9ff !important; }
+.algo-color-warning { border-top-color: var(--es-amber) !important; }
+.algo-color-danger { border-top-color: var(--es-red) !important; }
+.algo-color-purple { border-top-color: #c09bff !important; }
+.algo-color-dark { border-top-color: #c7d5d1 !important; }
+.cta-section { width: calc(100% - 3rem); margin: 0 auto 3rem; padding: 3.5rem 1.5rem; }
+.cta-section .container { max-width: 860px; }
+.cta-eyebrow { color: var(--es-cyan); }
+.cta-section h2 { max-width: 760px; margin: .85rem auto .75rem; color: var(--es-white); font: 600 2rem/1.2 var(--es-mono); }
+.cta-section p { max-width: 650px; margin: 0 auto 1.4rem; color: #b9c9c6; font-size: .88rem; line-height: 1.7; }
+.cta-section .primary-btn { display: inline-flex; align-items: center; gap: .55rem; min-height: 44px; padding: .7rem 1rem; }
+.footer { padding: 3rem 0 1rem; border-top: 1px solid var(--es-line); }
+.footer-grid { display: grid; grid-template-columns: minmax(220px, 1.6fr) repeat(2, minmax(120px, .8fr)) minmax(170px, 1fr); gap: 2rem; padding-bottom: 2rem; }
+.footer-brand { min-width: 0; }
+.footer-logo { display: flex; align-items: center; gap: .55rem; font: 600 1rem var(--es-mono); }
+.footer-logo i { color: var(--es-cyan); }
+.footer-tagline { max-width: 330px; margin: .8rem 0; color: var(--es-muted); font-size: .74rem; line-height: 1.65; }
+.footer-socials { display: flex; flex-wrap: wrap; gap: .4rem; }
+.footer-social-btn { display: grid; place-items: center; width: 34px; height: 34px; border: 1px solid var(--es-line); background: var(--es-panel); color: var(--es-muted); text-decoration: none; transition: color .18s, border-color .18s, background .18s; }
+.footer-social-btn:hover { border-color: var(--es-cyan); background: rgba(93,224,207,.08); color: var(--es-cyan); }
+.footer-col { min-width: 0; }
+.footer-col-title { margin-bottom: .8rem; font-size: .69rem; letter-spacing: .08em; text-transform: uppercase; }
+.footer-links { display: grid; gap: .55rem; margin: 0; padding: 0; list-style: none; }
+.footer-links a { display: inline-flex; align-items: center; gap: .5rem; color: var(--es-muted); font-size: .7rem; text-decoration: none; }
+.footer-links a i { width: 14px; color: #6f9992; text-align: center; }
+.footer-links a:hover, .footer-links a:hover i { color: var(--es-cyan); }
+.footer-stats { display: grid; gap: .5rem; }
+.footer-stat { display: flex; flex-direction: column; gap: .1rem; padding: .5rem .6rem; border-left: 2px solid rgba(93,224,207,.45); background: rgba(255,255,255,.025); }
+.footer-stat-num { color: var(--es-cyan); font: 600 .83rem var(--es-mono); }
+.footer-stat-label { color: var(--es-muted); font-size: .61rem; }
+.footer-bottom { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .75rem; padding-top: 1rem; border-top: 1px solid var(--es-line); color: #78908b; font-size: .63rem; }
+.footer-bottom-badge { display: inline-flex; align-items: center; gap: .4rem; color: #a6beb8; }
+.footer-bottom-badge i { color: var(--es-cyan); }
+
 /* Authentication as a two-station access console */
 .auth-page { min-height: calc(100vh - 70px); padding: 4rem 1rem; background: #0a1114; }
 .auth-shell { max-width: 1180px; grid-template-columns: 1.15fr .85fr; gap: 0; border: 1px solid var(--es-line); box-shadow: 0 30px 90px rgba(0,0,0,.35); }
@@ -488,6 +532,8 @@ select:focus, input:focus, textarea:focus { border-color: var(--es-cyan) !import
     .hero-grid, .auth-shell { grid-template-columns: 1fr; gap: 0; }
     .hero-grid { gap: 3rem; }
     .auth-side-panel { min-height: 360px; border-right: 0 !important; border-bottom: 1px solid var(--es-line) !important; }
+    .algo-tiles-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; }
 }
 @media (max-width: 768px) {
     .nav-inner { padding: 0 1rem; }
@@ -502,6 +548,17 @@ select:focus, input:focus, textarea:focus { border-color: var(--es-cyan) !import
     .auth-side-panel::after { display: none; }
     .about-hero { min-height: 52vh; }
     .about-signal-row { flex-wrap: wrap; }
+    .cta-section { width: calc(100% - 2rem); margin-bottom: 2rem; padding: 2.5rem 1rem; }
+    .cta-section h2 { font-size: 1.55rem; }
+    .footer { padding-top: 2rem; }
+    .footer-bottom { align-items: flex-start; flex-direction: column; }
+}
+@media (max-width: 520px) {
+    .algo-tiles-grid { grid-template-columns: minmax(0, 1fr); }
+    .algo-tile { min-height: 100px; }
+    .footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.3rem .9rem; }
+    .footer-brand { grid-column: 1 / -1; }
+    .footer-col:last-child { grid-column: 1 / -1; }
 }
 
 /* ===============================================================
