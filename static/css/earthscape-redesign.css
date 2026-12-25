@@ -259,6 +259,25 @@ select:focus, input:focus, textarea:focus { border-color: var(--es-cyan) !import
 .rp-ps-pg { background: #0b1518 !important; border-color: var(--es-line) !important; color: var(--es-cyan) !important; }
 .rp-pdf-footer { border-top-color: var(--es-line) !important; }
 
+/* User feedback page surfaces and form controls. */
+.fb-info-panel, .fb-form-panel { background: var(--es-panel) !important; border-color: var(--es-line) !important; box-shadow: none !important; }
+.fb-info-title, .fb-info-item-title { color: var(--es-white) !important; }
+.fb-info-text, .fb-info-item-sub, .fb-label { color: var(--es-muted) !important; }
+.fb-info-item { background: var(--es-panel-2) !important; border-color: var(--es-line) !important; }
+.fb-info-item-icon { background: rgba(93,224,207,.1) !important; border: 1px solid rgba(93,224,207,.22); color: var(--es-cyan) !important; }
+.fb-form-header { background: #173238 !important; color: var(--es-cyan) !important; border-bottom: 1px solid var(--es-line); }
+.fb-form { background: var(--es-panel); }
+.fb-input { width: 100%; background: #0b1518 !important; border-color: var(--es-line) !important; color: var(--es-white) !important; }
+.fb-input::placeholder { color: #718984 !important; opacity: 1; }
+.fb-input:focus { border-color: var(--es-cyan) !important; box-shadow: 0 0 0 3px rgba(93,224,207,.12) !important; }
+.fb-star-text { color: var(--es-cyan) !important; }
+.fb-star-label { color: #657d78; }
+.fb-stars input:checked ~ .fb-star-label, .fb-stars .fb-star-label:hover, .fb-stars .fb-star-label:hover ~ .fb-star-label { color: var(--es-amber) !important; }
+.fb-alert-success { background: rgba(107,224,183,.1) !important; border-color: rgba(107,224,183,.3) !important; color: #8ce8c4 !important; }
+.fb-alert-danger { background: rgba(255,125,125,.1) !important; border-color: rgba(255,125,125,.3) !important; color: #ff9b9b !important; }
+.fb-submit { background: var(--es-cyan) !important; color: #071412 !important; box-shadow: none !important; }
+.fb-submit:hover { background: #b4fff2 !important; color: #071412 !important; }
+
 /* Authentication as a two-station access console */
 .auth-page { min-height: calc(100vh - 70px); padding: 4rem 1rem; background: #0a1114; }
 .auth-shell { max-width: 1180px; grid-template-columns: 1.15fr .85fr; gap: 0; border: 1px solid var(--es-line); box-shadow: 0 30px 90px rgba(0,0,0,.35); }
